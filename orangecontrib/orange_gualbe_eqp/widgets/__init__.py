@@ -5,7 +5,8 @@
 import os
 
 NAME = "Earthquake Prediction"
-DESCRIPTION = "Predicción de terremotos: catálogos sísmicos, completitud, réplicas, indicadores y pronósticos evaluados frente a referencias, para Orange Data Mining."
+DESCRIPTION = "Seismic catalogues, completeness, declustering and features to forecast " \
+              "earthquakes."
 ICON = "icons/category.svg"
 BACKGROUND = "#4A7FC1"
 

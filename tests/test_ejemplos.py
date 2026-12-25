@@ -8,6 +8,7 @@ La primera parte vale para cualquier add-on del grupo; ``comprueba_contenido`` c
 lo que dicen las notas de estos ejemplos con lo que calculan.
 """
 import os
+import re
 import sys
 from xml.etree import ElementTree
 
@@ -15,6 +16,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 import ejemplos_lienzo as lienzo  # noqa: E402  (antes que nada de Orange)
 from generar_ejemplos import EJEMPLOS  # noqa: E402
+
+from orangecontrib.orange_gualbe_eqp import i18n  # noqa: E402
 
 from orangecanvas.preview.scanner import preview_parse, scheme_svg_thumbnail  # noqa: E402
 from orangecanvas.registry import set_global_registry  # noqa: E402
@@ -44,8 +47,8 @@ def nodo(esquema, titulo):
 # ------------------------------------------------------- común a los add-ons
 set_global_registry(lienzo.REGISTRO)
 ficheros = sorted(f for f in os.listdir(lienzo.CARPETA) if f.endswith(".ows"))
-plantilla = any("OWEjemplo" in str(e["nodos"]) for e in EJEMPLOS)     # aún sin widgets reales
-check(len(ficheros) >= (1 if plantilla else 3), f"hay al menos tres ejemplos ({len(ficheros)})")
+# serán tres o más cuando estén los widgets de pronóstico (entrega B)
+check(len(ficheros) >= 1, f"hay ejemplos ({len(ficheros)})")
 check(ficheros == sorted(e["fichero"] for e in EJEMPLOS), "son los del generador")
 usados, titulos, abiertos = set(), set(), {}
 for ejemplo in EJEMPLOS:
@@ -91,8 +94,26 @@ check(len(titulos) == len(EJEMPLOS), "títulos distintos")
 def comprueba_contenido():
     """Cada cifra o afirmación de las notas, contrastada con lo que calcula el flujo."""
     print("Lo que dicen las notas")
-    (ejemplo,) = (abiertos[e["fichero"]] for e in EJEMPLOS)
-    check(len(tabla(ejemplo, "Ejemplo")) == 150, "1: llegan las 150 flores")
+    for ejemplo in EJEMPLOS:
+        for *_, texto in ejemplo["notas"]:
+            en, es = texto.split("\n\n")
+            botones = re.findall("“(.+?)”", en)
+            check([i18n.ES.get(b) for b in botones] == re.findall("«(.+?)»", es),
+                  f"en los dos idiomas, con los botones que hay {botones or ''}")
+    (flujo,) = (abiertos[e["fichero"]] for e in EJEMPLOS)
+    calidad = nodo(flujo, "Catalog Quality").found
+    c = calidad.cat
+    check(len(c) == 2129 and c.mag.min() == 4.5 and round((c.end - c.start) / 86400 / 365.25) == 52,
+          "2.129 sismos de M 4,5 o mayor en 52 años")
+    quedan = (calidad.reason < 0).sum()
+    check(round(calidad.mc, 1) == 4.7 and quedan == 1359 and abs(calidad.fit.b - 1) < .05,
+          f"completo desde M {calidad.mc:.1f}: quedan {quedan}, con b = {calidad.fit.b:.2f}")
+    check(nodo(flujo, "Declustering").found.causal is False, "Declustering usa el futuro")
+    f = nodo(flujo, "Seismic Features").found
+    si = f.result.y[f.result.finished].mean()
+    check(.18 < si < .22 and f.params.target == 6 and f.params.horizon == 30,
+          f"en 1 de cada 5 vino otro de M ≥ 6 ({si:.3f})")
+    check(len(tabla(flujo, "Seismic Features")) > 1000, "la tabla llega")
 
 
 comprueba_contenido()

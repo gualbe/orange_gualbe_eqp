@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="Earthquake Prediction 1: from a catalogue to a table to learn from" description="52 years of earthquakes around Hualien (Taiwan): see them, check them, separate the aftershocks and prepare the table. / 52 años de sismos alrededor de Hualien (Taiwán): verlos, revisarlos, separar las réplicas y preparar la tabla.">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="hualien.csv" position="(110, 260)" />
+		<node id="1" name="Earthquake Catalog" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owearthquakecatalog.OWEarthquakeCatalog" project_name="orange_gualbe_eqp" version="" title="Earthquake Catalog" position="(290, 260)" />
+		<node id="2" name="Catalog Explorer" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owcatalogexplorer.OWCatalogExplorer" project_name="orange_gualbe_eqp" version="" title="Catalog Explorer" position="(490, 130)" />
+		<node id="3" name="Catalog Quality" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owcatalogquality.OWCatalogQuality" project_name="orange_gualbe_eqp" version="" title="Catalog Quality" position="(490, 260)" />
+		<node id="4" name="Declustering" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owdeclustering.OWDeclustering" project_name="orange_gualbe_eqp" version="" title="Declustering" position="(700, 130)" />
+		<node id="5" name="Seismic Features" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owseismicfeatures.OWSeismicFeatures" project_name="orange_gualbe_eqp" version="" title="Seismic Features" position="(700, 330)" />
+		<node id="6" name="Data Table" qualified_name="Orange.widgets.data.owtable.OWTable" project_name="Orange3" version="" title="Features" position="(910, 260)" />
+		<node id="7" name="Data Table" qualified_name="Orange.widgets.data.owtable.OWTable" project_name="Orange3" version="" title="Current Situation" position="(910, 400)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="1" source_node_id="1" sink_node_id="2" source_channel="Catalog" sink_channel="Catalog" enabled="true" source_channel_id="catalog" sink_channel_id="catalog" />
+		<link id="2" source_node_id="1" sink_node_id="3" source_channel="Catalog" sink_channel="Catalog" enabled="true" source_channel_id="catalog" sink_channel_id="catalog" />
+		<link id="3" source_node_id="3" sink_node_id="4" source_channel="Complete Catalog" sink_channel="Catalog" enabled="true" source_channel_id="complete" sink_channel_id="catalog" />
+		<link id="4" source_node_id="3" sink_node_id="5" source_channel="Complete Catalog" sink_channel="Catalog" enabled="true" source_channel_id="complete" sink_channel_id="catalog" />
+		<link id="5" source_node_id="5" sink_node_id="6" source_channel="Features" sink_channel="Data" enabled="true" source_channel_id="features" sink_channel_id="data" />
+		<link id="6" source_node_id="5" sink_node_id="7" source_channel="Current Situation" sink_channel="Data" enabled="true" source_channel_id="now" sink_channel_id="data" />
+	</links>
+	<annotations>
+		<text id="0" type="text/plain" rect="(20, 330, 330, 190)" font-family="Helvetica" font-size="14">The file has 2,129 earthquakes of M 4.5 or more, from the USGS. To download others, open Earthquake Catalog, choose “Seismic service” and press “Download”.
+
+El fichero tiene 2.129 sismos de M 4,5 o mayor, del USGS. Para bajar otros, abre Earthquake Catalog, elige «Servicio sísmico» y pulsa «Descargar».</text>
+		<text id="1" type="text/plain" rect="(380, 370, 270, 190)" font-family="Helvetica" font-size="14">Below M 4.7 this catalogue misses earthquakes. Catalog Quality keeps the 1,359 above, and their b is close to 1, the usual value.
+
+Por debajo de M 4,7 a este catálogo le faltan sismos. Catalog Quality deja los 1.359 de arriba, y su b está cerca de 1, lo habitual.</text>
+		<text id="2" type="text/plain" rect="(600, 10, 420, 80)" font-family="Helvetica" font-size="14">Declustering uses the future: good to study, not to forecast.
+
+Declustering usa el futuro: sirve para estudiar, no para pronosticar.</text>
+		<text id="3" type="text/plain" rect="(690, 480, 400, 130)" font-family="Helvetica" font-size="14">One row per earthquake, with what was known then. In 1 of every 5, another of M ≥ 6 came within 30 days.
+
+Una fila por sismo, con lo que se sabía entonces. En 1 de cada 5 vino otro de M ≥ 6 antes de 30 días.</text>
+	</annotations>
+	<thumbnail />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVQQEAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAxyZWNlbnRfcGF0aHOUXZSMHm9y
+YW5nZXdpZGdldC51dGlscy5maWxlZGlhbG9nc5SMClJlY2VudFBhdGiUk5QpgZR9lCiMB2Fic3Bh
+dGiUjACUjAZwcmVmaXiUjAdiYXNlZGlylIwHcmVscGF0aJSMC2h1YWxpZW4uY3N2lIwFdGl0bGWU
+aAqMBXNoZWV0lGgKjAtmaWxlX2Zvcm1hdJROdWJhjAtyZWNlbnRfdXJsc5RdlIwTc2F2ZWRXaWRn
+ZXRHZW9tZXRyeZROjAtzaGVldF9uYW1lc5R9lIwGc291cmNllEsAjAN1cmyUaAqMDWRvbWFpbl9l
+ZGl0b3KUfZSMC19fdmVyc2lvbl9flEsBjBBjb250ZXh0X3NldHRpbmdzlF2UdS4=
+</properties>
+		<properties node_id="1" format="literal">{'center_lat': 23.98, 'center_lon': 121.6, 'columns': {}, 'controlAreaVisible': True, 'date_from': '2000-01-01', 'date_to': '2025-01-01', 'delivered': None, 'east': 123.5, 'min_magnitude': 4.5, 'north': 26.0, 'offset': 0.0, 'order': 'auto', 'path': '', 'radius': 150.0, 'savedWidgetGeometry': None, 'service': 'usgs', 'source': 'data', 'south': 21.0, 'swap': False, 'until_now': True, 'use_magnitude': True, 'west': 119.0, 'zone_kind': 'rectangle', '__version__': 1}</properties>
+		<properties node_id="2" format="literal">{'auto_apply': True, 'chosen': None, 'color_by': 'depth', 'controlAreaVisible': True, 'min_shown': -9.9, 'savedWidgetGeometry': None, 'speed': '30', 'trail': True, '__version__': 1}</properties>
+		<properties node_id="3" format="literal">{'controlAreaVisible': True, 'drop_early': False, 'drop_other': True, 'drop_twice': True, 'dropped': [], 'km': 30.0, 'manual': 4.7, 'method': 'maxc', 'savedWidgetGeometry': None, 'seconds': 2.0, 'tab': 0, '__version__': 1}</properties>
+		<properties node_id="4" format="literal">{'auto': True, 'b_value': 1.0, 'causal': False, 'controlAreaVisible': True, 'dimension': 1.6, 'foreshock': 100, 'method': 'neighbours', 'savedWidgetGeometry': None, 'threshold': -5.75, 'window_kind': 'gardner-knopoff', '__version__': 1}</properties>
+		<properties node_id="5" format="literal">{'above': 1.0, 'auto_mref': True, 'controlAreaVisible': True, 'every': 7.0, 'fit': 'ml', 'groups': ['gr', 'pa', 'bchange', 'recent', 'space'], 'horizon': 30.0, 'km': 100.0, 'lat': 23.98, 'lon': 121.6, 'mref': 4.7, 'n': 50, 'rows': 'event', 'savedWidgetGeometry': None, 'shown': 'b', 'target': 6.0, 'target_zone': 'all', '__version__': 1}</properties>
+		<properties node_id="6" format="literal">{'auto_commit': True, 'color_by_class': True, 'controlAreaVisible': True, 'savedWidgetGeometry': None, 'select_rows': True, 'show_attribute_labels': True, 'show_distributions': False, 'stored_selection': {'rows': [], 'columns': []}, 'stored_sort': [], '__version__': 1}</properties>
+		<properties node_id="7" format="literal">{'auto_commit': True, 'color_by_class': True, 'controlAreaVisible': True, 'savedWidgetGeometry': None, 'select_rows': True, 'show_attribute_labels': True, 'show_distributions': False, 'stored_selection': {'rows': [], 'columns': []}, 'stored_sort': [], '__version__': 1}</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>
