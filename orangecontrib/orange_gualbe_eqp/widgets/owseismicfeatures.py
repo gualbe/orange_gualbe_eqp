@@ -236,7 +236,7 @@ class OWSeismicFeatures(EqpWidget):
         self.mainArea.layout().addWidget(splitter, 1)
         self.verdict = Note()
         self.mainArea.layout().addWidget(self.verdict)
-        self.i18n_init("seismic-features")
+        self.i18n_init("seismicfeatures")
         self.busy(False)
         self._tell_controls()
         self.retranslate_dynamic()

@@ -143,7 +143,7 @@ class OWEarthquakeCatalog(EqpWidget):
         self.report_note = Note()
         self.mainArea.layout().addWidget(self.report_note)
 
-        self.i18n_init("earthquake-catalog")
+        self.i18n_init("earthquakecatalog")
         self._source_changed(send=False)
         self._zone_changed(look=True)
         self.retranslate_dynamic()

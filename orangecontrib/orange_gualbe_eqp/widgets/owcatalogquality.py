@@ -198,7 +198,7 @@ class OWCatalogQuality(EqpWidget):
         self.mainArea.layout().addWidget(self.tabs, 1)
         self.verdict = Note()
         self.mainArea.layout().addWidget(self.verdict)
-        self.i18n_init("catalog-quality")
+        self.i18n_init("catalogquality")
         self.busy(False)
         self.retranslate_dynamic()
 

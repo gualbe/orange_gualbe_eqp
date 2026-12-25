@@ -175,7 +175,7 @@ class OWCatalogExplorer(EqpWidget):
 
         self.timer = QTimer(self, interval=STEP_MS)
         self.timer.timeout.connect(self._tick)
-        self.i18n_init("catalog-explorer")
+        self.i18n_init("catalogexplorer")
         self.retranslate_dynamic()
 
     def _apply_texts(self):
