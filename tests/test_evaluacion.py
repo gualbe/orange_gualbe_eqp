@@ -165,6 +165,19 @@ n, a, b, f, k = ev.similar(p, y, np.arange(1000) // 50, .5)
 check(n == 100 and abs((a + b) / 2 - .5) < .002 and f == .5 and k in (2, 3), "las cien filas más parecidas")
 check(ev.similar(p * .3, y, np.zeros(1000), .5) is None, "si nunca dio un valor así, no hay con qué comparar")
 
+# - BLAS en un solo procesador mientras se evalúa, y como estaba al acabar -
+from threadpoolctl import threadpool_info  # noqa: E402
+from orangecontrib.orange_gualbe_eqp.core.arrays import one_thread  # noqa: E402
+hilos = lambda: [x["num_threads"] for x in threadpool_info() if x["user_api"] == "blas"]
+antes_ = hilos()
+uno, otro_ = one_thread(), one_thread()
+uno.__enter__()
+otro_.__enter__()
+uno.__exit__()
+dentro = hilos()
+otro_.__exit__()
+check(set(dentro) == {1} and hilos() == antes_, "BLAS, a uno mientras quede alguien evaluando y luego como estaba %s" % antes_)
+
 # - falsos «mejora»: la medida grande, guardada, y una pequeña aquí -
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "datos", "falsos_positivos.json"), encoding="utf-8") as f:
     medido = json.load(f)

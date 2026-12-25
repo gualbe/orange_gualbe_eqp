@@ -18,9 +18,11 @@ import ejemplos_lienzo as lienzo  # noqa: E402  (antes que nada de Orange)
 from generar_ejemplos import EJEMPLOS  # noqa: E402
 
 from orangecontrib.orange_gualbe_eqp import i18n  # noqa: E402
+from orangecontrib.orange_gualbe_eqp.widgets._common import date  # noqa: E402
 
 from orangecanvas.preview.scanner import preview_parse, scheme_svg_thumbnail  # noqa: E402
 from orangecanvas.registry import set_global_registry  # noqa: E402
+from Orange.evaluation import AUC  # noqa: E402
 
 MAXIMO = 15         # segundos para abrir cada uno, con margen para un ordenador ocupado
 fallos = 0
@@ -47,8 +49,7 @@ def nodo(esquema, titulo):
 # ------------------------------------------------------- común a los add-ons
 set_global_registry(lienzo.REGISTRO)
 ficheros = sorted(f for f in os.listdir(lienzo.CARPETA) if f.endswith(".ows"))
-# serán tres o más cuando estén los widgets de pronóstico (entrega B)
-check(len(ficheros) >= 1, f"hay ejemplos ({len(ficheros)})")
+check(len(ficheros) >= 3, f"hay ejemplos ({len(ficheros)})")
 check(ficheros == sorted(e["fichero"] for e in EJEMPLOS), "son los del generador")
 usados, titulos, abiertos = set(), set(), {}
 for ejemplo in EJEMPLOS:
@@ -100,7 +101,7 @@ def comprueba_contenido():
             botones = re.findall("“(.+?)”", en)
             check([i18n.ES.get(b) for b in botones] == re.findall("«(.+?)»", es),
                   f"en los dos idiomas, con los botones que hay {botones or ''}")
-    (flujo,) = (abiertos[e["fichero"]] for e in EJEMPLOS)
+    flujo, azar, pronostico = (abiertos[e["fichero"]] for e in EJEMPLOS)
     calidad = nodo(flujo, "Catalog Quality").found
     c = calidad.cat
     check(len(c) == 2129 and c.mag.min() == 4.5 and round((c.end - c.start) / 86400 / 365.25) == 52,
@@ -114,6 +115,30 @@ def comprueba_contenido():
     check(.18 < si < .22 and f.params.target == 6 and f.params.horizon == 30,
           f"en 1 de cada 5 vino otro de M ≥ 6 ({si:.3f})")
     check(len(tabla(flujo, "Seismic Features")) > 1000, "la tabla llega")
+
+    prueba = nodo(azar, "At random")
+    (resultado,) = [ranura.results.value for ranura in prueba.learners.values()]
+    al_azar = float(AUC(resultado)[0])
+    e = nodo(azar, "Forecast Evaluation").found.e
+    por = {s.name: s for s in e.methods}
+    bosque = next(s for s in e.methods if s.kind == "model")
+    check(round(al_azar, 2) == .95, f"al azar, AUC {al_azar:.3f}")
+    check(round(bosque.values["auc"][0], 2) == .62 and round(por["ETAS"].values["auc"][0], 2) == .71,
+          f"con el futuro, {bosque.values['auc'][0]:.3f}; ETAS, {por['ETAS'].values['auc'][0]:.3f}")
+    check(bosque.verdict() == "unknown" and e.block.max() + 1 == 20,
+          "no se puede saber si mejora, con 20 bloques")
+
+    f = nodo(pronostico, "Seismic Features").found
+    check(f.params.every == 7, "una fila cada 7 días")
+    e = nodo(pronostico, "Forecast Evaluation").found.e
+    check([s.verdict() for s in e.methods if s.kind == "model"] == ["worse"],
+          "la regresión logística es peor que las referencias")
+    w = nodo(pronostico, "Earthquake Forecast")
+    poisson = dict(w.found.references)["Poisson"]
+    check(w.found.name == "ETAS" and round(w.found.p, 2) == .11 and round(poisson, 2) == .10,
+          f"ETAS da {w.found.p:.3f}, y Poisson {poisson:.3f}")
+    check(date(w.found.start) == "2024-12-26" and w.Warning.old.is_shown(),
+          "datos hasta el 26 de diciembre de 2024, y avisa")
 
 
 comprueba_contenido()

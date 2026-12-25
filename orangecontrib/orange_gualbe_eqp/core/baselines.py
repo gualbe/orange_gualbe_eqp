@@ -27,6 +27,7 @@ from Orange.data import TimeVariable
 
 from ..i18n import LocalizedError, LocalizedMessage
 from . import etas
+from .arrays import dot
 from .catalog import DAY, TIME
 from .completeness import b_from_mean, bins
 from .features import FEATURES_KEY
@@ -281,13 +282,13 @@ def logistic(x, y):
     w = np.array([math.log(yes / (n - yes)), 0.0])
 
     def loss(v):
-        s = z @ v
-        return np.logaddexp(0, s).sum() - y @ s + v @ ridge @ v / 2
+        s = dot(z, v)
+        return np.logaddexp(0, s).sum() - dot(y, s) + v @ ridge @ v / 2
 
     for _ in range(100):
-        p = 1 / (1 + np.exp(-(z @ w)))
-        grad = z.T @ (p - y) + ridge @ w
-        step = np.linalg.solve((z * (p * (1 - p))[:, None]).T @ z + ridge, grad)
+        p = 1 / (1 + np.exp(-dot(z, w)))
+        grad = dot(p - y, z) + ridge @ w
+        step = np.linalg.solve(dot((z * (p * (1 - p))[:, None]).T, z) + ridge, grad)
         size, now = 1.0, loss(w)
         while size > 1e-6 and loss(w - size * step) > now:
             size /= 2

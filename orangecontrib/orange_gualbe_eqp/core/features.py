@@ -23,6 +23,7 @@ import numpy as np
 from Orange.data import ContinuousVariable, DiscreteVariable, Domain, StringVariable, Table
 
 from ..i18n import LocalizedError, LocalizedMessage
+from .arrays import dot
 from .cancel import check
 from .catalog import DAY, KEY, MAG, TIME, attributes, share_outside, time_variable
 from .completeness import LN10, b_from_mean, bins, magnitude_step
@@ -295,8 +296,8 @@ def _histograms(k, p, step, b, kref, at, should_stop, progress):
                         minlength=r * width).reshape(r, width)
         above = np.cumsum(h[:, ::-1], axis=1)[:, ::-1]
         logs = np.log10(np.maximum(above, 1))      # donde no hay sismos, h es 0 y no cuenta
-        sm, sl = h @ m, (h * logs).sum(1)
-        smm, sml = h @ (m * m), (h * logs) @ m
+        sm, sl = dot(h, m), (h * logs).sum(1)
+        smm, sml = dot(h, m * m), dot(h * logs, m)
         den = sm * sm - p.n * smm
         with np.errstate(divide="ignore", invalid="ignore"):
             bb = np.where(den < -1e-9, (p.n * sml - sm * sl) / den, np.nan)

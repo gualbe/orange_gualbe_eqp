@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="Earthquake Prediction 3: a forecast, with what it is worth" description="Compare a model with the references, keep the best and see the probability for the next 30 days. / Comparar un modelo con las referencias, quedarse con lo mejor y ver la probabilidad de los 30 días siguientes.">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="hualien.csv" position="(80, 260)" />
+		<node id="1" name="Earthquake Catalog" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owearthquakecatalog.OWEarthquakeCatalog" project_name="orange_gualbe_eqp" version="" title="Earthquake Catalog" position="(220, 260)" />
+		<node id="2" name="Catalog Quality" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owcatalogquality.OWCatalogQuality" project_name="orange_gualbe_eqp" version="" title="Catalog Quality" position="(360, 260)" />
+		<node id="3" name="Seismic Features" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owseismicfeatures.OWSeismicFeatures" project_name="orange_gualbe_eqp" version="" title="Seismic Features" position="(510, 330)" />
+		<node id="4" name="Logistic Regression" qualified_name="Orange.widgets.model.owlogisticregression.OWLogisticRegression" project_name="Orange3" version="" title="Logistic Regression" position="(510, 460)" />
+		<node id="5" name="Seismic Baselines" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owseismicbaselines.OWSeismicBaselines" project_name="orange_gualbe_eqp" version="" title="ETAS" position="(680, 180)" />
+		<node id="6" name="Forecast Evaluation" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owforecastevaluation.OWForecastEvaluation" project_name="orange_gualbe_eqp" version="" title="Forecast Evaluation" position="(720, 330)" />
+		<node id="7" name="Earthquake Forecast" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owearthquakeforecast.OWEarthquakeForecast" project_name="orange_gualbe_eqp" version="" title="Earthquake Forecast" position="(920, 260)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="1" source_node_id="1" sink_node_id="2" source_channel="Catalog" sink_channel="Catalog" enabled="true" source_channel_id="catalog" sink_channel_id="catalog" />
+		<link id="2" source_node_id="2" sink_node_id="3" source_channel="Complete Catalog" sink_channel="Catalog" enabled="true" source_channel_id="complete" sink_channel_id="catalog" />
+		<link id="3" source_node_id="2" sink_node_id="5" source_channel="Complete Catalog" sink_channel="Catalog" enabled="true" source_channel_id="complete" sink_channel_id="catalog" />
+		<link id="4" source_node_id="3" sink_node_id="5" source_channel="Features" sink_channel="Data" enabled="true" source_channel_id="features" sink_channel_id="data" />
+		<link id="5" source_node_id="3" sink_node_id="6" source_channel="Features" sink_channel="Data" enabled="true" source_channel_id="features" sink_channel_id="data" />
+		<link id="6" source_node_id="2" sink_node_id="6" source_channel="Complete Catalog" sink_channel="Catalog" enabled="true" source_channel_id="complete" sink_channel_id="catalog" />
+		<link id="7" source_node_id="4" sink_node_id="6" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="8" source_node_id="5" sink_node_id="6" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="9" source_node_id="5" sink_node_id="7" source_channel="Model" sink_channel="Model" enabled="true" source_channel_id="model" sink_channel_id="model" />
+		<link id="10" source_node_id="3" sink_node_id="7" source_channel="Current Situation" sink_channel="Current Situation" enabled="true" source_channel_id="now" sink_channel_id="situation" />
+		<link id="11" source_node_id="6" sink_node_id="7" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="results" sink_channel_id="results" />
+	</links>
+	<annotations>
+		<text id="0" type="text/plain" rect="(20, 330, 400, 170)" font-family="Helvetica" font-size="14">To forecast, better one row every 7 days than one per earthquake: the present is any day, not just after an earthquake.
+
+Para pronosticar, mejor una fila cada 7 días que una por sismo: el presente es un día cualquiera, no justo después de un sismo.</text>
+		<text id="1" type="text/plain" rect="(620, 420, 380, 170)" font-family="Helvetica" font-size="14">Here the logistic regression is worse than the references. So the forecast is made with ETAS, one of them, and not with it.
+
+Aquí la regresión logística es peor que las referencias. Por eso el pronóstico se hace con ETAS, que es una de ellas, y no con ella.</text>
+		<text id="2" type="text/plain" rect="(880, 40, 330, 190)" font-family="Helvetica" font-size="14">11 % for 30 days, close to the 10 % of Poisson: nothing large had just happened. The data end on 2024-12-26, and the widget warns that they are old.
+
+11 % en 30 días, cerca del 10 % de Poisson: no acababa de pasar nada grande. Los datos terminan el 2024-12-26, y el widget avisa de que son antiguos.</text>
+	</annotations>
+	<thumbnail />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVQQEAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAxyZWNlbnRfcGF0aHOUXZSMHm9y
+YW5nZXdpZGdldC51dGlscy5maWxlZGlhbG9nc5SMClJlY2VudFBhdGiUk5QpgZR9lCiMB2Fic3Bh
+dGiUjACUjAZwcmVmaXiUjAdiYXNlZGlylIwHcmVscGF0aJSMC2h1YWxpZW4uY3N2lIwFdGl0bGWU
+aAqMBXNoZWV0lGgKjAtmaWxlX2Zvcm1hdJROdWJhjAtyZWNlbnRfdXJsc5RdlIwTc2F2ZWRXaWRn
+ZXRHZW9tZXRyeZROjAtzaGVldF9uYW1lc5R9lIwGc291cmNllEsAjAN1cmyUaAqMDWRvbWFpbl9l
+ZGl0b3KUfZSMC19fdmVyc2lvbl9flEsBjBBjb250ZXh0X3NldHRpbmdzlF2UdS4=
+</properties>
+		<properties node_id="1" format="literal">{'center_lat': 23.98, 'center_lon': 121.6, 'columns': {}, 'controlAreaVisible': True, 'date_from': '2000-01-01', 'date_to': '2025-01-01', 'delivered': None, 'east': 123.5, 'min_magnitude': 4.5, 'north': 26.0, 'offset': 0.0, 'order': 'auto', 'path': '', 'radius': 150.0, 'savedWidgetGeometry': None, 'service': 'usgs', 'source': 'data', 'south': 21.0, 'swap': False, 'until_now': True, 'use_magnitude': True, 'west': 119.0, 'zone_kind': 'rectangle', '__version__': 1}</properties>
+		<properties node_id="2" format="literal">{'controlAreaVisible': True, 'drop_early': False, 'drop_other': True, 'drop_twice': True, 'dropped': [], 'km': 30.0, 'manual': 4.7, 'method': 'maxc', 'savedWidgetGeometry': None, 'seconds': 2.0, 'tab': 0, '__version__': 1}</properties>
+		<properties node_id="3" format="literal">{'above': 1.0, 'auto_mref': True, 'controlAreaVisible': True, 'every': 7.0, 'fit': 'ml', 'groups': ['gr', 'pa', 'bchange', 'recent', 'space'], 'horizon': 30.0, 'km': 100.0, 'lat': 23.98, 'lon': 121.6, 'mref': 4.7, 'n': 50, 'rows': 'step', 'savedWidgetGeometry': None, 'shown': 'b', 'target': 6.0, 'target_zone': 'all', '__version__': 1}</properties>
+		<properties node_id="4" format="literal">{'C_index': 61, 'auto_apply': True, 'class_weight': False, 'controlAreaVisible': True, 'learner_name': '', 'penalty_type': 1, 'savedWidgetGeometry': None, '__version__': 2}</properties>
+		<properties node_id="5" format="literal">{'controlAreaVisible': True, 'given_name': '', 'kind': 'etas', 'recent_days': 7, 'savedWidgetGeometry': None, '__version__': 1}</properties>
+		<properties node_id="6" format="literal">{'chosen': '', 'controlAreaVisible': True, 'cuts': 5, 'learn': 50, 'savedWidgetGeometry': None, '__version__': 1}</properties>
+		<properties node_id="7" format="literal">{'controlAreaVisible': True, 'savedWidgetGeometry': None, '__version__': 1}</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>

@@ -11,7 +11,7 @@ Uso, con el Python de Orange.app (la Orange más antigua que se use):
 ``QT_QPA_PLATFORM=cocoa`` para que salga con la letra del sistema).
 
 Cada add-on lleva al menos tres ejemplos, de menos a más, que entre todos usan todos sus
-widgets (aquí, por ahora, uno: los demás llegan con los widgets de pronóstico). Los datos propios van junto a los .ows y se declaran en ``package-data``
+widgets. Los datos propios van junto a los .ows y se declaran en ``package-data``
 (``datos_del_ejemplo``). El formato de ``EJEMPLOS`` está en ``ejemplos_lienzo.genera``.
 """
 import os
@@ -76,6 +76,95 @@ EJEMPLOS = [
                     "M ≥ 6 came within 30 days.",
                     "Una fila por sismo, con lo que se sabía entonces. En 1 de cada 5 vino otro de "
                     "M ≥ 6 antes de 30 días."))]),
+    dict(
+        fichero="2-why-random-testing-misleads.ows",
+        titulo="Earthquake Prediction 2: why testing at random misleads",
+        descripcion="The same model, tested by mixing past and future and tested as it would be "
+                    "used. / El mismo modelo, probado mezclando pasado y futuro y probado como se "
+                    "usaría.",
+        nodos={
+            "datos": ("OWFile", "hualien.csv", (90, 260), datos_del_ejemplo("hualien.csv")),
+            "catalogo": ("OWEarthquakeCatalog", None, (240, 260), {"source": "data"}),
+            "calidad": ("OWCatalogQuality", None, (390, 260), {}),
+            "indicadores": ("OWSeismicFeatures", None, (540, 260),
+                            {"target": 6.0, "horizon": 30.0}),
+            "bosque": ("OWRandomForest", None, (540, 130),
+                       {"n_estimators": 100, "use_random_state": True}),
+            "azar": ("OWTestAndScore", "At random", (780, 130), {"n_folds": 2}),
+            "tiempo": ("OWForecastEvaluation", None, (780, 330), {}),
+        },
+        enlaces=[("datos", "Data", "catalogo", "Data"),
+                 ("catalogo", "Catalog", "calidad", "Catalog"),
+                 ("calidad", "Complete Catalog", "indicadores", "Catalog"),
+                 ("indicadores", "Features", "azar", "Data"),
+                 ("bosque", "Learner", "azar", "Learner"),
+                 ("indicadores", "Features", "tiempo", "Data"),
+                 ("bosque", "Learner", "tiempo", "Learner"),
+                 ("calidad", "Complete Catalog", "tiempo", "Catalog")],
+        notas=[(870, 40, 330, 190, en_es(
+                    "At random, the forest seems almost perfect: AUC 0.95. But consecutive rows "
+                    "share the same earthquakes ahead: it has already seen the answer in the row "
+                    "next to it.",
+                    "Al azar, el bosque parece casi perfecto: AUC 0,95. Pero las filas seguidas "
+                    "comparten los mismos sismos por venir: ya ha visto la respuesta en la fila de "
+                    "al lado.")),
+               (870, 260, 330, 210, en_es(
+                    "Learning from the past and tested with the future, it drops to 0.62. ETAS, "
+                    "that only knows about aftershocks, reaches 0.71. It cannot be told whether the "
+                    "forest improves on the references.",
+                    "Aprendiendo del pasado y probado con el futuro, se queda en 0,62. ETAS, que "
+                    "solo sabe de réplicas, llega a 0,71. No se puede saber si el bosque mejora a "
+                    "las referencias.")),
+               (300, 380, 420, 150, en_es(
+                    "Open Forecast Evaluation and look at the column “Improves?” and at the "
+                    "intervals: with 20 blocks of time there is a lot of uncertainty.",
+                    "Abre Forecast Evaluation y mira la columna «¿Mejora?» y los intervalos: con 20 "
+                    "bloques de tiempo hay mucha incertidumbre."))]),
+    dict(
+        fichero="3-forecast-with-its-references.ows",
+        titulo="Earthquake Prediction 3: a forecast, with what it is worth",
+        descripcion="Compare a model with the references, keep the best and see the probability "
+                    "for the next 30 days. / Comparar un modelo con las referencias, quedarse con "
+                    "lo mejor y ver la probabilidad de los 30 días siguientes.",
+        avisos=("The data end on", "The evaluation cannot tell"),
+        nodos={
+            "datos": ("OWFile", "hualien.csv", (80, 260), datos_del_ejemplo("hualien.csv")),
+            "catalogo": ("OWEarthquakeCatalog", None, (220, 260), {"source": "data"}),
+            "calidad": ("OWCatalogQuality", None, (360, 260), {}),
+            "indicadores": ("OWSeismicFeatures", None, (510, 330),
+                            {"target": 6.0, "horizon": 30.0, "rows": "step", "every": 7.0}),
+            "logistica": ("OWLogisticRegression", None, (510, 460), {}),
+            "etas": ("OWSeismicBaselines", "ETAS", (680, 180), {"kind": "etas"}),
+            "tiempo": ("OWForecastEvaluation", None, (720, 330), {}),
+            "ahora": ("OWEarthquakeForecast", None, (920, 260), {}),
+        },
+        enlaces=[("datos", "Data", "catalogo", "Data"),
+                 ("catalogo", "Catalog", "calidad", "Catalog"),
+                 ("calidad", "Complete Catalog", "indicadores", "Catalog"),
+                 ("calidad", "Complete Catalog", "etas", "Catalog"),
+                 ("indicadores", "Features", "etas", "Data"),
+                 ("indicadores", "Features", "tiempo", "Data"),
+                 ("calidad", "Complete Catalog", "tiempo", "Catalog"),
+                 ("logistica", "Learner", "tiempo", "Learner"),
+                 ("etas", "Learner", "tiempo", "Learner"),
+                 ("etas", "Model", "ahora", "Model"),
+                 ("indicadores", "Current Situation", "ahora", "Current Situation"),
+                 ("tiempo", "Evaluation Results", "ahora", "Evaluation Results")],
+        notas=[(20, 330, 400, 170, en_es(
+                    "To forecast, better one row every 7 days than one per earthquake: the present "
+                    "is any day, not just after an earthquake.",
+                    "Para pronosticar, mejor una fila cada 7 días que una por sismo: el presente es "
+                    "un día cualquiera, no justo después de un sismo.")),
+               (620, 420, 380, 170, en_es(
+                    "Here the logistic regression is worse than the references. So the forecast is "
+                    "made with ETAS, one of them, and not with it.",
+                    "Aquí la regresión logística es peor que las referencias. Por eso el pronóstico "
+                    "se hace con ETAS, que es una de ellas, y no con ella.")),
+               (880, 40, 330, 190, en_es(
+                    "11 % for 30 days, close to the 10 % of Poisson: nothing large had just happened. "
+                    "The data end on 2024-12-26, and the widget warns that they are old.",
+                    "11 % en 30 días, cerca del 10 % de Poisson: no acababa de pasar nada grande. Los datos "
+                    "terminan el 2024-12-26, y el widget avisa de que son antiguos."))]),
 ]
 
 

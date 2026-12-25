@@ -32,6 +32,7 @@ from Orange.base import Model
 from Orange.evaluation import Results
 
 from ..i18n import LocalizedError, LocalizedMessage
+from .arrays import dot, one_thread
 from .baselines import BaselineLearner, Task, references, row_times
 from .cancel import Cancelled, check
 from .catalog import DAY
@@ -99,7 +100,7 @@ def decisions(alert, y, weight=None):
     one = weight is None
     w = np.ones((1, len(y))) if one else weight
     a = alert.astype(float)
-    yes, total, on, hit = w @ y, w.sum(1), w @ a, w @ (a * y)
+    yes, total, on, hit = dot(w, y), w.sum(1), dot(w, a), dot(w, a * y)
     with np.errstate(divide="ignore", invalid="ignore"):
         r = hit / yes - (on - hit) / (total - yes)
         gain = (hit / on) / (yes / total)
@@ -217,7 +218,7 @@ def measure(p, y, alert, block, draws):
         w = draws[i:i + 50][:, block].astype(float)
         a, b = ranking(p, y, w)
         c, d = decisions(alert, y, w)
-        for k, v in zip(MEASURES, (a, b, w @ err / w.sum(1), c, d)):
+        for k, v in zip(MEASURES, (a, b, dot(w, err) / w.sum(1), c, d)):
             many[k].append(v)
     out = {}
     for k in MEASURES:
@@ -250,6 +251,11 @@ def unique_names(names):
 def evaluate(data, learners=(), catalog=None, count=5, first=.5, resamples=600, should_stop=None,
              progress=None):
     """``Evaluation`` de ``learners`` con sus referencias. ``data`` es la tabla Features."""
+    with one_thread():
+        return _evaluate(data, learners, catalog, count, first, resamples, should_stop, progress)
+
+
+def _evaluate(data, learners, catalog, count, first, resamples, should_stop, progress):
     task = Task(data)
     c = data.domain.class_var
     if c is None or not c.is_discrete or len(c.values) != 2:

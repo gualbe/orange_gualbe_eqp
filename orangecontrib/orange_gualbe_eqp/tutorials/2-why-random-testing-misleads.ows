@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="Earthquake Prediction 2: why testing at random misleads" description="The same model, tested by mixing past and future and tested as it would be used. / El mismo modelo, probado mezclando pasado y futuro y probado como se usaría.">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="hualien.csv" position="(90, 260)" />
+		<node id="1" name="Earthquake Catalog" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owearthquakecatalog.OWEarthquakeCatalog" project_name="orange_gualbe_eqp" version="" title="Earthquake Catalog" position="(240, 260)" />
+		<node id="2" name="Catalog Quality" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owcatalogquality.OWCatalogQuality" project_name="orange_gualbe_eqp" version="" title="Catalog Quality" position="(390, 260)" />
+		<node id="3" name="Seismic Features" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owseismicfeatures.OWSeismicFeatures" project_name="orange_gualbe_eqp" version="" title="Seismic Features" position="(540, 260)" />
+		<node id="4" name="Random Forest" qualified_name="Orange.widgets.model.owrandomforest.OWRandomForest" project_name="Orange3" version="" title="Random Forest" position="(540, 130)" />
+		<node id="5" name="Test and Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" version="" title="At random" position="(780, 130)" />
+		<node id="6" name="Forecast Evaluation" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owforecastevaluation.OWForecastEvaluation" project_name="orange_gualbe_eqp" version="" title="Forecast Evaluation" position="(780, 330)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="1" source_node_id="1" sink_node_id="2" source_channel="Catalog" sink_channel="Catalog" enabled="true" source_channel_id="catalog" sink_channel_id="catalog" />
+		<link id="2" source_node_id="2" sink_node_id="3" source_channel="Complete Catalog" sink_channel="Catalog" enabled="true" source_channel_id="complete" sink_channel_id="catalog" />
+		<link id="3" source_node_id="3" sink_node_id="5" source_channel="Features" sink_channel="Data" enabled="true" source_channel_id="features" sink_channel_id="train_data" />
+		<link id="4" source_node_id="4" sink_node_id="5" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="5" source_node_id="3" sink_node_id="6" source_channel="Features" sink_channel="Data" enabled="true" source_channel_id="features" sink_channel_id="data" />
+		<link id="6" source_node_id="4" sink_node_id="6" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="7" source_node_id="2" sink_node_id="6" source_channel="Complete Catalog" sink_channel="Catalog" enabled="true" source_channel_id="complete" sink_channel_id="catalog" />
+	</links>
+	<annotations>
+		<text id="0" type="text/plain" rect="(870, 40, 330, 190)" font-family="Helvetica" font-size="14">At random, the forest seems almost perfect: AUC 0.95. But consecutive rows share the same earthquakes ahead: it has already seen the answer in the row next to it.
+
+Al azar, el bosque parece casi perfecto: AUC 0,95. Pero las filas seguidas comparten los mismos sismos por venir: ya ha visto la respuesta en la fila de al lado.</text>
+		<text id="1" type="text/plain" rect="(870, 260, 330, 210)" font-family="Helvetica" font-size="14">Learning from the past and tested with the future, it drops to 0.62. ETAS, that only knows about aftershocks, reaches 0.71. It cannot be told whether the forest improves on the references.
+
+Aprendiendo del pasado y probado con el futuro, se queda en 0,62. ETAS, que solo sabe de réplicas, llega a 0,71. No se puede saber si el bosque mejora a las referencias.</text>
+		<text id="2" type="text/plain" rect="(300, 380, 420, 150)" font-family="Helvetica" font-size="14">Open Forecast Evaluation and look at the column “Improves?” and at the intervals: with 20 blocks of time there is a lot of uncertainty.
+
+Abre Forecast Evaluation y mira la columna «¿Mejora?» y los intervalos: con 20 bloques de tiempo hay mucha incertidumbre.</text>
+	</annotations>
+	<thumbnail />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVQQEAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAxyZWNlbnRfcGF0aHOUXZSMHm9y
+YW5nZXdpZGdldC51dGlscy5maWxlZGlhbG9nc5SMClJlY2VudFBhdGiUk5QpgZR9lCiMB2Fic3Bh
+dGiUjACUjAZwcmVmaXiUjAdiYXNlZGlylIwHcmVscGF0aJSMC2h1YWxpZW4uY3N2lIwFdGl0bGWU
+aAqMBXNoZWV0lGgKjAtmaWxlX2Zvcm1hdJROdWJhjAtyZWNlbnRfdXJsc5RdlIwTc2F2ZWRXaWRn
+ZXRHZW9tZXRyeZROjAtzaGVldF9uYW1lc5R9lIwGc291cmNllEsAjAN1cmyUaAqMDWRvbWFpbl9l
+ZGl0b3KUfZSMC19fdmVyc2lvbl9flEsBjBBjb250ZXh0X3NldHRpbmdzlF2UdS4=
+</properties>
+		<properties node_id="1" format="literal">{'center_lat': 23.98, 'center_lon': 121.6, 'columns': {}, 'controlAreaVisible': True, 'date_from': '2000-01-01', 'date_to': '2025-01-01', 'delivered': None, 'east': 123.5, 'min_magnitude': 4.5, 'north': 26.0, 'offset': 0.0, 'order': 'auto', 'path': '', 'radius': 150.0, 'savedWidgetGeometry': None, 'service': 'usgs', 'source': 'data', 'south': 21.0, 'swap': False, 'until_now': True, 'use_magnitude': True, 'west': 119.0, 'zone_kind': 'rectangle', '__version__': 1}</properties>
+		<properties node_id="2" format="literal">{'controlAreaVisible': True, 'drop_early': False, 'drop_other': True, 'drop_twice': True, 'dropped': [], 'km': 30.0, 'manual': 4.7, 'method': 'maxc', 'savedWidgetGeometry': None, 'seconds': 2.0, 'tab': 0, '__version__': 1}</properties>
+		<properties node_id="3" format="literal">{'above': 1.0, 'auto_mref': True, 'controlAreaVisible': True, 'every': 7.0, 'fit': 'ml', 'groups': ['gr', 'pa', 'bchange', 'recent', 'space'], 'horizon': 30.0, 'km': 100.0, 'lat': 23.98, 'lon': 121.6, 'mref': 4.7, 'n': 50, 'rows': 'event', 'savedWidgetGeometry': None, 'shown': 'b', 'target': 6.0, 'target_zone': 'all', '__version__': 1}</properties>
+		<properties node_id="4" format="literal">{'auto_apply': True, 'class_weight': False, 'controlAreaVisible': True, 'index_output': 0, 'learner_name': '', 'max_depth': 3, 'max_features': 5, 'min_samples_split': 5, 'n_estimators': 100, 'savedWidgetGeometry': None, 'use_max_depth': False, 'use_max_features': False, 'use_min_samples_split': True, 'use_random_state': True, '__version__': 1}</properties>
+		<properties node_id="5" format="literal">{'comparison_criterion': 0, 'controlAreaVisible': True, 'cv_stratified': True, 'n_folds': 2, 'n_repeats': 3, 'resampling': 0, 'rope': 0.1, 'sample_size': 9, 'savedWidgetGeometry': None, 'shuffle_stratified': True, 'use_rope': False, 'score_table': {'show_score_hints': {'Model_': True, 'Train_': False, 'Test_': False, 'CA': True, 'PrecisionRecallFSupport': True, 'TargetScore': True, 'Precision': True, 'Recall': True, 'F1': True, 'AUC': True, 'LogLoss': False, 'Specificity': False, 'MatthewsCorrCoefficient': True, 'MSE': True, 'RMSE': True, 'MAE': True, 'MAPE': True, 'SMAPE': True, 'R2': True, 'CVRMSE': False, 'ClusteringScore': True, 'Silhouette': True, 'AdjustedMutualInfoScore': True}}, '__version__': 4, 'context_settings': []}</properties>
+		<properties node_id="6" format="literal">{'chosen': '', 'controlAreaVisible': True, 'cuts': 5, 'learn': 50, 'savedWidgetGeometry': None, '__version__': 1}</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>

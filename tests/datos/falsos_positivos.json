@@ -1,42 +1,42 @@
 {
- "repeticiones": 300,
+ "repeticiones": 540,
  "confianza": 0.95,
  "logistic regression": {
-  "few": 19,
-  "unknown": 172,
-  "worse": 109
+  "few": 16,
+  "unknown": 286,
+  "worse": 238
  },
  "logistic regression sin ETAS": {
-  "few": 19,
-  "no": 281
+  "few": 16,
+  "no": 524
  },
  "random forest": {
-  "few": 19,
-  "unknown": 182,
-  "worse": 99
+  "few": 16,
+  "unknown": 327,
+  "worse": 197
  },
  "random forest sin ETAS": {
-  "few": 19,
-  "no": 281
+  "few": 16,
+  "no": 524
  },
  "timid": {
-  "few": 19,
-  "unknown": 245,
-  "worse": 36
+  "few": 16,
+  "unknown": 407,
+  "worse": 117
  },
  "timid sin ETAS": {
-  "few": 19,
-  "no": 281
+  "few": 16,
+  "no": 524
  },
  "dos igual de buenos": {
-  "better": 9,
-  "few": 19,
-  "unknown": 257,
-  "worse": 15
+  "better": 17,
+  "few": 16,
+  "unknown": 482,
+  "worse": 25
  },
  "sabe algo": {
-  "better": 172,
-  "few": 19,
-  "unknown": 109
+  "better": 366,
+  "few": 16,
+  "unknown": 158
  }
 }

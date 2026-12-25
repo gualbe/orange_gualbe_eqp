@@ -6,7 +6,7 @@
     python assets/medir_falsos_positivos.py parte repeticiones carpeta      (cada parte, un proceso)
     python assets/medir_falsos_positivos.py resumen carpeta                 (escribe tests/datos)
 
-Cada repetición simula con ETAS dos series de 15 años con réplicas. La clase sale de una y los
+Cada repetición simula con ETAS dos series de 11 a 15 años con réplicas. La clase sale de una y los
 indicadores de la otra: tienen la misma memoria, pero ninguna relación. Se evalúan una regresión
 logística, un bosque aleatorio y un modelo tímido que siempre dice «casi imposible», que acierta mucho
 mientras no pasa nada. Además, dos pronósticos igual de buenos, cada uno con su error lento, y, para
@@ -29,6 +29,9 @@ from Orange.classification import LogisticRegressionLearner, RandomForestLearner
 from _simula import catalogo_etas  # noqa: E402
 from orangecontrib.orange_gualbe_eqp.core import baselines, evaluation, features  # noqa: E402
 
+#: (magnitud objetivo, plazo, días de la serie, fondo al día, réplicas por sismo); las partes impares
+#: usan el primero y las pares el segundo
+ESCENARIOS = ((5.0, 20, 5500, .15, .6), (4.5, 10, 4000, .12, .8))
 MODELOS = ("logistic regression", "random forest", "timid")
 
 
@@ -42,12 +45,13 @@ def timido(rows):
 timido.name = "timid"
 
 
-def repite(semilla):
+def repite(semilla, escenario):
+    objetivo, plazo, dias, fondo, rama = escenario
     cada = (0.0, 7.0)[semilla % 2]
     rng = np.random.default_rng(semilla)
-    real, ajena = (catalogo_etas(2 * semilla + j, dias=5500, mu=.15, rama=.6, alpha=.8)
+    real, ajena = (catalogo_etas(2 * semilla + j, dias=dias, mu=fondo, rama=rama, alpha=.8)
                    for j in (0, 1))
-    p = features.Params(3.0, 5.0, 20, n=30, every=cada)
+    p = features.Params(3.0, objetivo, plazo, n=30, every=cada)
     datos, otros = (features.tables(c, p, features.compute(c, p))[0] for c in (real, ajena))
     filas = np.linspace(0, len(otros) - 1, len(datos)).astype(int)
     datos = datos.copy()
@@ -95,4 +99,4 @@ if __name__ == "__main__":
     else:
         parte, n, carpeta = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
         with open(os.path.join(carpeta, "falsos_%d.json" % parte), "w", encoding="utf-8") as fh:
-            json.dump([repite(100000 * parte + i) for i in range(n)], fh)
+            json.dump([repite(100000 * parte + i, ESCENARIOS[1 - parte % 2]) for i in range(n)], fh)

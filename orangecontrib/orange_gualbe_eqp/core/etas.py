@@ -33,6 +33,7 @@ import numpy as np
 from scipy import optimize, special
 
 from ..i18n import LocalizedError
+from .arrays import dot
 from .cancel import check
 
 DAYS_REF = 100.0                 # la productividad se da como réplicas directas en estos días
@@ -112,7 +113,7 @@ def excitation(time, weight, at, inclusive=False, should_stop=None):
                 r *= np.exp(-_S * (t - now))
                 for a in range(done, new, 2000):
                     z = slice(a, min(a + 2000, new))
-                    r += weight[z] @ np.exp(-_S * (t - time[z])[:, None])
+                    r += dot(weight[z], np.exp(-_S * (t - time[z])[:, None]))
                 now = t
             done = new
         if done:
@@ -134,12 +135,12 @@ def fit(time, mag, b, mref, spans, should_stop=None, progress=None):
     rate = n / length
 
     def integral(weight, c, p):
-        return weight @ sum(area(z, c, p) - area(a, c, p) for z, a in ends)
+        return dot(weight, sum(area(z, c, p) - area(a, c, p) for z, a in ends))
 
     def slopes(weight, c, p):
         parts = [(_area_slopes(z, c, p), _area_slopes(a, c, p)) for z, a in ends]
-        return (weight @ sum(z[0] - a[0] for z, a in parts),
-                weight @ sum(z[1] - a[1] for z, a in parts))
+        return (dot(weight, sum(z[0] - a[0] for z, a in parts)),
+                dot(weight, sum(z[1] - a[1] for z, a in parts)))
 
     def loss(x, r, weight):
         """Menos el logaritmo de la verosimilitud (sin la constante) y su gradiente en
@@ -149,20 +150,20 @@ def fit(time, mag, b, mref, spans, should_stop=None, progress=None):
         ref_c, ref_p = (float(v) for v in _area_slopes(DAYS_REF, c, p))
         k = a / ref
         q = _coefficients(c, p)
-        g = r @ q
+        g = dot(r, q)
         lam = mu + k * g
         inv = 1 / lam
         total = integral(weight, c, p)
         d_c, d_p = slopes(weight, c, p)
         value = -(np.log(lam).sum() - mu * length - k * total)
-        g_c = r @ (-_S * q)
-        g_p = r @ ((np.log(_S) - special.digamma(p)) * q)
-        kg = k * (inv @ g) - k * total
+        g_c = dot(r, -_S * q)
+        g_p = dot(r, (np.log(_S) - special.digamma(p)) * q)
+        kg = k * dot(inv, g) - k * total
         grad = np.array([
             mu * (inv.sum() - length),
             kg,
-            c * (k * (inv @ g_c) - k * d_c - ref_c / ref * kg),
-            k * (inv @ g_p) - k * d_p - ref_p / ref * kg])
+            c * (k * dot(inv, g_c) - k * d_c - ref_c / ref * kg),
+            k * dot(inv, g_p) - k * d_p - ref_p / ref * kg])
         return value / n, -grad / n
 
     bounds = [(math.log(rate * 1e-4), math.log(rate * 3)), (math.log(1e-6), math.log(1e3)),
@@ -292,10 +293,10 @@ def _chances(model, target, horizon, points=160):
     c, p = model.c, model.p
     for i in range(1, len(x)):
         left, right = _weights(x[:i + 1], x[i], c, p)
-        fixed = left @ q[:i] + right[:-1] @ q[1:i]
+        fixed = dot(left, q[:i]) + dot(right[:-1], q[1:i])
         value = q[i - 1]
         for _ in range(100):
-            new = 1 - w @ np.exp(-k * (fixed + right[-1] * value))
+            new = 1 - dot(w, np.exp(-k * (fixed + right[-1] * value)))
             if abs(new - value) < 1e-13:
                 break
             value = new
@@ -334,5 +335,5 @@ def probability(model, time, mag, at, target, horizon, should_stop=None):
                   .5 - z / 3)
     # en cada celda u = left + width·y; q pasa de q[i+1] (y = 0) a q[i] (y = 1)
     part = np.exp(-s * left) * width * (q[1:] * e0 + (q[:-1] - q[1:]) * e1)
-    seen = r @ (_coefficients(model.c, model.p) * part.sum(1))
+    seen = dot(r, _coefficients(model.c, model.p) * part.sum(1))
     return -np.expm1(-(base + model.k * seen))
