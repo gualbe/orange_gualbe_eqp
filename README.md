@@ -1,11 +1,42 @@
 # orange_gualbe_eqp
 
-Predicción de terremotos: catálogos sísmicos, completitud, réplicas, indicadores y pronósticos evaluados frente a referencias, para Orange Data Mining.
+**[English](#english)** · **[Español](#español)**
 
-Add-on para [Orange Data Mining](https://orangedatamining.com/) con la categoría
-de widgets **Earthquake Prediction**.
+![Catalog Explorer](https://raw.githubusercontent.com/gualbe/orange_gualbe_eqp/main/doc/images/catalogexplorer_en.png)
 
-## Instalación
+## English
+
+Add-on for [Orange Data Mining](https://orangedatamining.com/) that goes **from a seismic catalogue to
+a table to learn from**, checking on the way everything that usually goes wrong. Five widgets, in the
+**Earthquake Prediction** category, with their interface and help in English and Spanish.
+
+> Nobody can predict the place, date and magnitude of an earthquake. What can be estimated is the
+> *probability* of exceeding a magnitude in a zone and a term. This is a tool for research and teaching,
+> **not a warning system**.
+
+| Widget | What it does |
+|---|---|
+| **Earthquake Catalog** | Downloads from USGS, EMSC, INGV, ISC, GEOFON or SCEDC, with an offline map to choose the zone. It can be stopped and resumed, and keeps what it downloads. It also converts your own tables and CSV files. |
+| **Catalog Explorer** | Map, magnitudes, cumulative number and depth, with linked selection and animation. |
+| **Catalog Quality** | Duplicates, events that are not earthquakes, mixed magnitude types, magnitude of completeness by three methods, and b-value with its uncertainty. |
+| **Declustering** | Nearest neighbour (Zaliapin and Ben-Zion) with automatic threshold, and Gardner-Knopoff windows. Poisson test of what is left, and a variant that decides only with the past. |
+| **Seismic Features** | 27 seismicity indicators per earthquake or per interval, none of which looks at the future, and the class: will there be an M ≥ X in the next N days? |
+
+In Orange: **Options → Add-ons… → Add more…**, type `orange_gualbe_eqp`, and restart Orange. Or with
+`pip`, in the same Python environment as Orange: `pip install orange_gualbe_eqp`. It needs nothing but
+Orange. To start, open **Help → Example Workflows** and look for “Earthquake Prediction”.
+
+## Español
+
+Add-on para [Orange Data Mining](https://orangedatamining.com/) que lleva **de un catálogo sísmico a una
+tabla de la que aprender**, revisando por el camino todo lo que suele salir mal. Cinco widgets, en la
+categoría **Earthquake Prediction**, con la interfaz y la ayuda en inglés y en español.
+
+> Nadie sabe predecir el lugar, la fecha y la magnitud de un terremoto. Lo que se puede estimar es la
+> *probabilidad* de superar una magnitud en una zona y un plazo. Es una herramienta para investigar y
+> enseñar, **no un sistema de alerta**.
+
+### Instalación
 
 Desde Orange: menú **Options → Add-ons…**, botón **Add more…**, escribe
 `orange_gualbe_eqp` y reinicia Orange.
@@ -16,19 +47,25 @@ O con `pip`, en el mismo entorno de Python que Orange:
 pip install orange_gualbe_eqp
 ```
 
-## Widgets
+No necesita nada más que Orange.
+
+### Widgets
 
 | Widget | Qué hace |
 |---|---|
-| **Ejemplo** | Recibe una tabla de datos y la reenvía sin cambios. |
+| **Earthquake Catalog** | Descarga de USGS, EMSC, INGV, ISC, GEOFON o SCEDC, con un mapa sin conexión para elegir la zona. Se puede parar y seguir, y guarda lo que baja. También convierte tablas y ficheros CSV propios. |
+| **Catalog Explorer** | Mapa, magnitudes, número acumulado y profundidad, con la selección enlazada y animación. |
+| **Catalog Quality** | Repetidos, sucesos que no son terremotos, tipos de magnitud mezclados, magnitud de completitud por tres métodos y valor b con su incertidumbre. |
+| **Declustering** | Vecino más próximo (Zaliapin y Ben-Zion) con umbral automático, y ventanas de Gardner-Knopoff. Prueba de Poisson de lo que queda, y una variante que decide solo con el pasado. |
+| **Seismic Features** | 27 indicadores por sismo o por intervalo, ninguno de los cuales mira al futuro, y la clase: ¿habrá un M ≥ X en los próximos N días? |
 
-## Workflows de ejemplo
+### Workflow de ejemplo
 
-En Orange, menú **Help → Example Workflows**: el título de los ejemplos de este
-add-on empieza por «Earthquake Prediction».
+En Orange, menú **Help → Example Workflows**: su título empieza por «Earthquake Prediction». Lleva los
+sismos de Hualien (Taiwán) de 1973 a 2024.
 
-Se describen en `assets/generar_ejemplos.py`, que los monta con los widgets reales
-y los guarda en `orangecontrib/orange_gualbe_eqp/tutorials/`:
+Se describe en `assets/generar_ejemplos.py`, que lo monta con los widgets reales
+y lo guarda en `orangecontrib/orange_gualbe_eqp/tutorials/`:
 
 ```bash
 python assets/generar_ejemplos.py
@@ -90,6 +127,11 @@ metadatos de [`CITATION.cff`](https://github.com/gualbe/orange_gualbe_eqp/blob/m
 > Asencio Cortés, G. (2026). *orange_gualbe_eqp* (versión X.Y.Z)
 > [Software]. https://github.com/gualbe/orange_gualbe_eqp
 
-**Componentes de terceros.** El add-on depende de Orange Data Mining (GPL-3.0 o
+**Origen.** Se inspira en [EarthquakesETL](https://github.com/gualbe/orange-earthquakes-etl) (GPL-3), de
+Elena Carrasco Hurtado, que ya llevaba catálogos sísmicos a Orange y calculaba indicadores. El diseño y el
+código son nuevos: no contiene código de aquel.
+
+**Componentes de terceros.** Las costas del mapa son de [Natural Earth](https://www.naturalearthdata.com/)
+y los datos del ejemplo, del U.S. Geological Survey; ambos, de dominio público. El add-on depende de Orange Data Mining (GPL-3.0 o
 posterior, Bioinformatics Laboratory, Universidad de Liubliana), que se instala
 aparte. No se ha copiado código de Orange ni de otros proyectos.

@@ -1,5 +1,5 @@
 orange_gualbe_eqp
-Predicción de terremotos: catálogos sísmicos, completitud, réplicas, indicadores y pronósticos evaluados frente a referencias, para Orange Data Mining.
+Predicción de terremotos para Orange Data Mining: catálogos sísmicos, completitud, réplicas e indicadores que nunca miran al futuro.
 https://github.com/gualbe/orange_gualbe_eqp
 
 Copyright (C) 2026 Gualberto Asencio Cortés
@@ -53,6 +53,15 @@ modified version of it must keep intact this NOTICE file and the notices in
 the source files that refer to it.
 
 
+Acknowledgements
+----------------
+
+This add-on is inspired by EarthquakesETL (GPL-3), by Elena Carrasco Hurtado,
+which already brought earthquake catalogues to Orange and computed seismicity
+indicators. <https://github.com/gualbe/orange-earthquakes-etl>
+It is a new design and a new implementation: it contains no code from it.
+
+
 Third-party components
 ----------------------
 
@@ -67,3 +76,15 @@ not included in this package:
 The widgets of this add-on import and subclass Orange classes (such as
 OWWidget). No source code from Orange or from other projects has been copied
 into this package.
+
+Data included in this package:
+
+- Land, borders and lakes of the map (core/land.npz): made with Natural Earth.
+  Public domain. <https://www.naturalearthdata.com/>
+
+- Example catalogue (tutorials/hualien.csv): U.S. Geological Survey, Advanced
+  National Seismic System (ANSS) Comprehensive Catalog, downloaded on
+  2026-12-25. Public domain. <https://doi.org/10.5066/F7MS3QZH>
+
+Data that the user downloads with this add-on belong to each seismic service
+(USGS, EMSC, INGV, ISC, GEOFON, SCEDC) and are not included in this package.

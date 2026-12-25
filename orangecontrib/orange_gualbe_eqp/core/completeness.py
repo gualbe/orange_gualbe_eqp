@@ -14,8 +14,8 @@ Referencias
     van der Elst (2021), JGR 126, e2020JB021027: b con diferencias positivas («b-positive»).
     Wyss, Hasegawa, Wiemer y Umino (1999), PAGEOPH 155, 233-246; Wiemer y Wyss (2000), BSSA 90,
         859-869: curvatura máxima y bondad del ajuste.
-    Cao y Gao (2002), GRL 29, 1311; Woessner y Wiemer (2005), BSSA 95, 684-698: estabilidad de b
-        e incertidumbre por remuestreo.
+    Cao y Gao (2002), GRL 29(9), doi:10.1029/2001GL013775; Woessner y Wiemer (2005),
+        BSSA 95, 684-698: estabilidad de b e incertidumbre por remuestreo.
 """
 import math
 

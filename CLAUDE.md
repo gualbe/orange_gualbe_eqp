@@ -48,11 +48,28 @@ Por defecto, mientras el usuario no diga otra cosa (propuesto por la coordinador
 
 | Widget | Fichero / clase | Qué hace |
 |---|---|---|
-| Ejemplo | `owejemplo.py` / `OWEjemplo` | Widget de la plantilla: sustitúyelo por el primero real. |
+| Earthquake Catalog | `owearthquakecatalog.py` / `OWEarthquakeCatalog` | Descarga de seis servicios FDSN o datos propios. Salida: Catalog. |
+| Catalog Explorer | `owcatalogexplorer.py` / `OWCatalogExplorer` | Mapa y gráficos enlazados, animación y selección. |
+| Catalog Quality | `owcatalogquality.py` / `OWCatalogQuality` | Repetidos, completitud, b. Salidas: Complete Catalog, Removed Events. |
+| Declustering | `owdeclustering.py` / `OWDeclustering` | Vecino más próximo y Gardner-Knopoff. Salidas: Mainshocks, Catalog with Clusters. |
+| Seismic Features | `owseismicfeatures.py` / `OWSeismicFeatures` | Indicadores y clase. Salidas: Features, Current Situation. |
+
+El motor, sin Qt, está en `core/`: `catalog` (catálogo y tabla), `geo` (zonas, costas), `fdsn` (descarga y
+caché), `imports` (ficheros), `quality`, `completeness`, `decluster`, `features`. Cada módulo cita sus
+referencias en la cabecera.
+
+La tabla de un catálogo lleva `attributes["earthquake_catalog"]` (receta: origen, zona, periodo observado y
+pasos), y la de indicadores `attributes["earthquake_features"]` (`gap_days` son los días que hay que dejar
+libres entre entrenamiento y prueba; `uses_future`, si el catálogo pasó por un Declustering que mira al
+futuro).
+
+`assets/contrastar_openquake.py` compara Gardner-Knopoff con OpenQuake en un entorno aparte (nunca en las
+apps); su resultado está en `tests/datos/openquake_gk.json`. `assets/generar_costas.py` rehace el mapa y
+`assets/capturas_ayuda.py`, las capturas de la ayuda.
 
 ## Workflows de ejemplo
 
-Al menos tres, en `orangecontrib/orange_gualbe_eqp/tutorials/` (Help → Example Workflows).
+Al menos tres (por ahora uno; los demás, en la entrega B), en `orangecontrib/orange_gualbe_eqp/tutorials/` (Help → Example Workflows).
 Se describen en `assets/generar_ejemplos.py` y se generan con el Python de Orange.app.
 `tests/test_ejemplos.py` los abre y contrasta lo que dicen las notas: si cambia un
 widget o sus ajustes, hay que regenerarlos.
@@ -92,4 +109,5 @@ repo no necesitan versión nueva.
 
 ## Pendientes conocidos
 
-- Sustituir el widget de ejemplo por los widgets reales.
+- Entrega B: Seismic Baselines, Forecast Evaluation y Earthquake Forecast, y dos ejemplos más.
+- Selección con lazo en Catalog Explorer: por ahora, solo rectángulos.

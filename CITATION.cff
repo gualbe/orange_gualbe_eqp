@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Si usas este software, cítalo con los metadatos de este fichero."
 type: software
 title: "orange_gualbe_eqp"
-abstract: "Predicción de terremotos: catálogos sísmicos, completitud, réplicas, indicadores y pronósticos evaluados frente a referencias, para Orange Data Mining."
+abstract: "Predicción de terremotos para Orange Data Mining: catálogos sísmicos, completitud, réplicas e indicadores que nunca miran al futuro"
 authors:
   - family-names: "Asencio Cortés"
     given-names: "Gualberto"
@@ -14,3 +14,14 @@ url: "https://pypi.org/project/orange-gualbe-eqp/"
 keywords:
   - "Orange Data Mining"
   - "orange3 add-on"
+  - "earthquakes"
+  - "seismology"
+references:
+  - type: software
+    title: "EarthquakesETL"
+    notes: "Add-on en el que se inspira este (sin código en común)."
+    authors:
+      - family-names: "Carrasco Hurtado"
+        given-names: "Elena"
+    license: GPL-3.0-only
+    repository-code: "https://github.com/gualbe/orange-earthquakes-etl"
