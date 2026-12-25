@@ -53,10 +53,14 @@ Por defecto, mientras el usuario no diga otra cosa (propuesto por la coordinador
 | Catalog Quality | `owcatalogquality.py` / `OWCatalogQuality` | Repetidos, completitud, b. Salidas: Complete Catalog, Removed Events. |
 | Declustering | `owdeclustering.py` / `OWDeclustering` | Vecino más próximo y Gardner-Knopoff. Salidas: Mainshocks, Catalog with Clusters. |
 | Seismic Features | `owseismicfeatures.py` / `OWSeismicFeatures` | Indicadores y clase. Salidas: Features, Current Situation. |
+| Seismic Baselines | `owseismicbaselines.py` / `OWSeismicBaselines` | Poisson, actividad reciente y ETAS como Learners. Entradas: Data, Catalog. Salidas: Learner, Model. |
+| Forecast Evaluation | `owforecastevaluation.py` / `OWForecastEvaluation` | Cortes en el tiempo frente a las referencias. Entradas: Data, Learner (varios), Catalog. Salida: Evaluation Results. |
+| Earthquake Forecast | `owearthquakeforecast.py` / `OWEarthquakeForecast` | Probabilidad del plazo, referencias y lo que vale. Entradas: Model, Current Situation, Evaluation Results. Salida: Forecast. |
 
 El motor, sin Qt, está en `core/`: `catalog` (catálogo y tabla), `geo` (zonas, costas), `fdsn` (descarga y
-caché), `imports` (ficheros), `quality`, `completeness`, `decluster`, `features`. Cada módulo cita sus
-referencias en la cabecera.
+caché), `imports` (ficheros), `quality`, `completeness`, `decluster`, `features`, `etas`, `baselines` (las
+referencias), `evaluation` (cortes, medidas y veredicto), `forecast` y `arrays` (productos sin repartir
+entre procesadores). Cada módulo cita sus referencias en la cabecera.
 
 La tabla de un catálogo lleva `attributes["earthquake_catalog"]` (receta: origen, zona, periodo observado y
 pasos), y la de indicadores `attributes["earthquake_features"]` (`gap_days` son los días que hay que dejar
@@ -65,11 +69,13 @@ futuro).
 
 `assets/contrastar_openquake.py` compara Gardner-Knopoff con OpenQuake en un entorno aparte (nunca en las
 apps); su resultado está en `tests/datos/openquake_gk.json`. `assets/generar_costas.py` rehace el mapa y
-`assets/capturas_ayuda.py`, las capturas de la ayuda.
+`assets/capturas_ayuda.py`, las capturas de la ayuda. `assets/medir_falsos_positivos.py` mide los falsos
+«mejora»; su resultado está en `tests/datos/falsos_positivos.json`. Si cambia el veredicto de
+`core/evaluation.py`, hay que volver a medir.
 
 ## Workflows de ejemplo
 
-Al menos tres (por ahora uno; los demás, en la entrega B), en `orangecontrib/orange_gualbe_eqp/tutorials/` (Help → Example Workflows).
+Tres, en `orangecontrib/orange_gualbe_eqp/tutorials/` (Help → Example Workflows).
 Se describen en `assets/generar_ejemplos.py` y se generan con el Python de Orange.app.
 `tests/test_ejemplos.py` los abre y contrasta lo que dicen las notas: si cambia un
 widget o sus ajustes, hay que regenerarlos.
@@ -109,5 +115,4 @@ repo no necesitan versión nueva.
 
 ## Pendientes conocidos
 
-- Entrega B: Seismic Baselines, Forecast Evaluation y Earthquake Forecast, y dos ejemplos más.
 - Selección con lazo en Catalog Explorer: por ahora, solo rectángulos.
