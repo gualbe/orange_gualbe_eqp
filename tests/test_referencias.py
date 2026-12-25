@@ -10,7 +10,7 @@ import numpy as np
 from _util import DIA, T0, catalogo, check, fin, lanza, parecido
 from _simula import catalogo_etas, descendencia, etas as simula
 
-from Orange.data import Table
+from Orange.data import Domain, Table
 from Orange.evaluation import AUC, TestOnTrainingData
 from orangecontrib.orange_gualbe_eqp.core import baselines as bl
 from orangecontrib.orange_gualbe_eqp.core import etas
@@ -70,6 +70,16 @@ parecido(si(bl.RecentLearner()(datos), datos), si(modelo, datos), "sin catálogo
 quince = bl.RecentLearner(cat, days=15)(datos)
 check(si(quince, datos).std() > 0 and quince.recent(datos).mean() > x.mean(), "con otros días, otra ventana")
 lanza(LocalizedError, lambda: bl.RecentLearner(days=15)(datos), "sin catálogo y con 15 días, lo pide")
+sin_clase = datos.transform(Domain(datos.domain.attributes, None, datos.domain.metas))
+for hace in (bl.FrequencyLearner(), bl.PoissonLearner(cat), bl.RecentLearner(cat), bl.EtasLearner(cat)):
+    lanza(LocalizedError, lambda: hace(sin_clase), "%s sin clase: el motivo, traducible" % hace.name)
+motivos = []
+for hace in (bl.PoissonLearner, bl.RecentLearner):
+    try:
+        hace(cat.subset(np.arange(9)))(datos)
+    except LocalizedError as e:
+        motivos.append(str(e))
+check(len(motivos) == 2 and motivos[0] == motivos[1] and "only 9 earthquakes" in motivos[0], "con 9 sismos, Poisson y actividad reciente dicen lo mismo: %s" % motivos[:1])
 a, k = bl.logistic(np.r_[np.zeros(50), np.ones(50)], np.r_[np.zeros(50), np.ones(50)])
 check(np.isfinite([a, k]).all() and 1 / (1 + math.exp(-(a + k))) > .99, "clases separadas del todo: no se desborda")
 

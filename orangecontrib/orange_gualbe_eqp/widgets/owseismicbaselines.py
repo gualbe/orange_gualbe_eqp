@@ -211,7 +211,9 @@ class OWSeismicBaselines(EqpWidget):
         lines = []
         for key, value, error in r.model.describe():
             fact = key.text()
-            if value is not None:
+            if value is not None and np.isinf(value):
+                fact += ": <b>%s</b>" % tr("no limit (p ≤ 1 or α ≥ b)")
+            elif value is not None:
                 fact += ": <b>%s</b>" % short(value)
                 if error is not None:
                     fact += "\N{NO-BREAK SPACE}±\N{NO-BREAK SPACE}%s" % short(error, 2)

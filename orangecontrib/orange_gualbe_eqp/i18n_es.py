@@ -458,6 +458,9 @@ ES = {
         "Ninguna fila tiene una respuesta conocida de la que aprender.",
     "There are only {} earthquakes in the zone to learn from, and it takes {}.":
         "Solo hay {} sismos en la zona de los que aprender, y hacen falta {}.",
+    "No row has an earthquake in the last {} days: there is nothing to learn from.":
+        "Ninguna fila tiene un sismo en los últimos {} días: no hay de qué aprender.",
+    "no limit (p ≤ 1 or α ≥ b)": "sin límite (p ≤ 1 o α ≥ b)",
     "ETAS needs the catalogue: connect it to the input Catalog.":
         "ETAS necesita el catálogo: conéctalo a la entrada Catalog.",
     "ETAS needs at least {} earthquakes to learn from, and there are {}.":
@@ -595,6 +598,8 @@ ES = {
         "(entre {} y {}).",
     "{} <b>is worse than a reference</b>: {}. Better use that one.":
         "{} <b>es peor que una referencia</b>: {}. Mejor usa esa.",
+    "{} <b>is worse than {} references</b>: {}. Better use one of them.":
+        "{} <b>es peor que {} referencias</b>: {}. Mejor usa una de ellas.",
     "<b>It cannot be told whether {} improves on the references.</b> Compared with {}, its error may "
     "be from {} larger to {} smaller.":
         "<b>No se puede saber si {} mejora a las referencias.</b> Comparado con {}, su error puede "

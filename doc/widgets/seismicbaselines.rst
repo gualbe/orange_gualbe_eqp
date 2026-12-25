@@ -40,7 +40,8 @@ Seismic Baselines
         - It says that it needs it.
 
    Each one is fitted with the training rows and the earthquakes before the last of them. For each
-   row it uses only those that happened until its date.
+   row it uses only those that happened until its date. With fewer than 10 earthquakes in the zone
+   (50 for ETAS) there is no model, and the widget says so.
 
    **ETAS.** Its rate of earthquakes at time t is
 
@@ -52,7 +53,9 @@ Seismic Baselines
    aftershocks, and not that of its present rate.
 
    - *Direct aftershocks of an average earthquake* counts all its aftershocks, however long they
-     take. When p is close to 1 that sum is slow to converge and very uncertain.
+     take. When p is close to 1 that sum is slow to converge and very uncertain. With p ≤ 1, or α ≥
+     b, it has no limit, and the widget says so. The probability is still valid: it only counts
+     those that fall within the term.
    - If it is not better than a constant rate, it says that no aftershocks can be told apart from
      chance.
    - If it does not converge, or a parameter goes to its limit, **it says so and gives no model**.
@@ -102,7 +105,8 @@ Seismic Baselines
         - Dice que lo necesita.
 
    Cada una se ajusta con las filas de entrenamiento y con los sismos anteriores a la última de
-   ellas. Para cada fila usa solo los ocurridos hasta su fecha.
+   ellas. Para cada fila usa solo los ocurridos hasta su fecha. Con menos de 10 sismos en la zona
+   (50 para ETAS) no hay modelo, y el widget lo dice.
 
    **ETAS.** Su tasa de sismos en el instante t es
 
@@ -114,7 +118,9 @@ Seismic Baselines
    réplicas, y no la de su tasa de ahora.
 
    - *Réplicas directas de un sismo medio* cuenta todas las suyas, tarden lo que tarden. Cuando p
-     está cerca de 1, esa suma converge despacio y es muy incierta.
+     está cerca de 1, esa suma converge despacio y es muy incierta. Con p ≤ 1, o α ≥ b, no tiene
+     límite, y el widget lo dice. La probabilidad sigue valiendo: solo cuenta las que caen dentro
+     del plazo.
    - Si no es mejor que una tasa constante, dice que no se distingue ninguna réplica del azar.
    - Si no converge, o un parámetro se va a su límite, **lo dice y no da ningún modelo**. Suele
      pasar con pocos sismos o con enjambres, que no son secuencias de réplicas.

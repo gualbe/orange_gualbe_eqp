@@ -361,9 +361,11 @@ class OWForecastEvaluation(EqpWidget):
                           name, rival, part(d.value), part(d.low), part(d.high))
         beaten = [shown(n) for n, v in now.against.items() if v.verdict == ev.BETTER]
         if verdict == ev.WORSE:
-            lost = [(shown(n), v) for n, v in now.against.items() if v.verdict == ev.WORSE]
-            text = tr("{} <b>is worse than a reference</b>: {}. Better use that one.").format(
-                name, ", ".join(n for n, _ in lost))
+            lost = [shown(n) for n, v in now.against.items() if v.verdict == ev.WORSE]
+            text = (tr("{} <b>is worse than a reference</b>: {}. Better use that one.")
+                    if len(lost) == 1 else
+                    tr("{} <b>is worse than {} references</b>: {}. Better use one of them.")
+                    ).format(name, *([len(lost)] if len(lost) > 1 else []), ", ".join(lost))
         else:
             text = tr("<b>It cannot be told whether {} improves on the references.</b> Compared "
                       "with {}, its error may be from {} larger to {} smaller.").format(

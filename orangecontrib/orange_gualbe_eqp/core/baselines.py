@@ -87,6 +87,14 @@ class History:
         spans = [(a / DAY, min(b, until) / DAY) for a, b in self.spans if a < until]
         return self.time[use] / DAY, self.mag[use], spans
 
+    def enough(self, task, until):
+        """Lo mismo que ``events``, si hay bastantes sismos para una tasa o una tendencia."""
+        found = self.events(task, until)
+        if len(found[0]) < MIN_EVENTS:
+            raise LocalizedError("There are only {} earthquakes in the zone to learn from, and it "
+                                 "takes {}.", len(found[0]), MIN_EVENTS)
+        return found
+
     def check(self, times):
         if len(times) and (times.max() > self.end + 1 or times.min() < self.spans[0][0] - 1):
             raise LocalizedError("The catalogue does not cover the dates of the rows: connect the "
@@ -123,10 +131,13 @@ class BaselineLearner(Learner):
     def same_as(self, other):
         return type(self) is type(other)
 
-    def fit_storage(self, data):
-        reason = self.incompatibility_reason(data.domain)
-        if reason:
+    def __call__(self, data, progress_callback=None):
+        # antes que Orange, que con ese motivo lanza un ValueError sin traducir
+        if self.incompatibility_reason(data.domain):
             raise LocalizedError("The class must have two values, as Seismic Features makes it.")
+        return super().__call__(data, progress_callback)
+
+    def fit_storage(self, data):
         y = np.asarray(data.Y, float)
         if not np.isfinite(y).any():
             raise LocalizedError("No row has a known answer to learn from.")
@@ -195,10 +206,7 @@ class PoissonLearner(BaselineLearner):
             return ConstantModel(np.nanmean(y))
         times = row_times(data)
         self.catalog.check(times)
-        t, mag, spans = self.catalog.events(task, times.max())
-        if len(t) < MIN_EVENTS:
-            raise LocalizedError("There are only {} earthquakes in the zone to learn from, and it "
-                                 "takes {}.", len(t), MIN_EVENTS)
+        t, mag, spans = self.catalog.enough(task, times.max())
         b = gutenberg_richter(mag, task)
         rate = len(t) / sum(z - a for a, z in spans)
         above = rate * 10 ** (-b * max(task.target - task.mref, 0))
@@ -231,6 +239,13 @@ class RecentLearner(BaselineLearner):
             if column is None or column not in data.domain:
                 raise LocalizedError("Recent activity needs the catalogue, or the column “{}” of "
                                      "Seismic Features.", column or "x6")
+            if not np.isfinite(np.asarray(data.get_column(column), float)).any():
+                raise LocalizedError("No row has an earthquake in the last {} days: there is "
+                                     "nothing to learn from.", self.days)
+        else:
+            times = row_times(data)
+            self.catalog.check(times)
+            self.catalog.enough(task, times.max())
         model = RecentModel(self.catalog, self.days, column)
         model.task = task
         x = model.recent(data)

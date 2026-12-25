@@ -12,7 +12,7 @@ import time
 import numpy as np
 from AnyQt.QtCore import QTimer
 from Orange.classification import LogisticRegressionLearner, MajorityLearner, NaiveBayesLearner
-from Orange.data import Table
+from Orange.data import ContinuousVariable, DiscreteVariable, Domain, Table
 from Orange.regression import MeanLearner
 
 from orangecontrib.orange_gualbe_eqp.core import baselines as bl
@@ -20,7 +20,7 @@ from orangecontrib.orange_gualbe_eqp.core import evaluation as ev
 from orangecontrib.orange_gualbe_eqp.core import features as ft
 from orangecontrib.orange_gualbe_eqp.core import forecast as fc
 from orangecontrib.orange_gualbe_eqp.core.catalog import to_table
-from orangecontrib.orange_gualbe_eqp.i18n import LocalizedError
+from orangecontrib.orange_gualbe_eqp.i18n import LocalizedError, set_language
 from orangecontrib.orange_gualbe_eqp.widgets.owearthquakeforecast import OWEarthquakeForecast
 from orangecontrib.orange_gualbe_eqp.widgets.owforecastevaluation import OWForecastEvaluation
 from orangecontrib.orange_gualbe_eqp.widgets.owseismicbaselines import OWSeismicBaselines
@@ -93,6 +93,62 @@ check(out["model"] is None and out["learner"] is not None and "did not converge"
       "si ETAS no converge lo dice, y no da un modelo")
 cierra(w)
 
+# tablas con receta y fechas, pero con otra clase: antes, la ventana de error de Orange
+DOS = "The class must have two values"
+dom = datos.domain
+tres = DiscreteVariable("clase", values=("a", "b", "c"))
+otras = {"sin clase": Domain(dom.attributes, None, dom.metas),
+         "tres valores": Domain(dom.attributes, tres, dom.metas),
+         "numérica": Domain(dom.attributes, ContinuousVariable("y"), dom.metas),
+         "dos clases": Domain(dom.attributes, [dom.class_var, tres], dom.metas)}
+for clase in bl.KINDS:
+    w, out = abre(OWSeismicBaselines, dict(kind=clase))
+    for nombre, dominio in otras.items():
+        pon(w, data=datos.transform(dominio), catalog=tabla_cat)
+        check(DOS in " ".join(mensajes(w)) and out["model"] is None and type(out["learner"]) is bl.KINDS[clase],
+              "%s, %s: lo dice, y el Learner sale" % (clase, nombre))
+    set_language("es", persist=False)
+    w.retranslate()
+    check("La clase tiene que tener dos valores" in " ".join(mensajes(w)), "y en español")
+    set_language("en", persist=False)
+    pon(w, data=datos)
+    check(out["model"] is not None and not w.Error.active, "con la tabla buena, se recupera")
+    cierra(w)
+
+# «Actividad reciente» sin sismos utilizables: ni modelo ni silencio, como Poisson
+sin_magnitud = cat.subset(np.arange(len(cat)))
+sin_magnitud.mag = np.full(len(cat), np.nan)
+sin_x6 = datos.copy()
+with sin_x6.unlocked():
+    sin_x6.X[:, [a.name for a in dom.attributes].index("x6")] = np.nan
+for clase in ("poisson", "recent"):
+    w, out = abre(OWSeismicBaselines, dict(kind=clase))
+    for nombre, c in (("vacío", cat.subset(np.zeros(len(cat), bool))), ("sin magnitudes", sin_magnitud)):
+        pon(w, data=datos, catalog=to_table(c))
+        check(out["model"] is None and out["learner"] is not None and
+              "only 0 earthquakes" in " ".join(mensajes(w)), "%s, catálogo %s: lo dice" % (clase, nombre))
+    cierra(w)
+w, out = abre(OWSeismicBaselines, dict(kind="recent"))
+pon(w, data=sin_x6)
+check(out["model"] is None and "in the last 7 days" in " ".join(mensajes(w)), "y sin catálogo, con x6 vacía, también")
+cierra(w)
+
+# réplicas directas sin límite: se dice, y no «–»
+w, out = abre(OWSeismicBaselines)
+pon(w, data=datos, catalog=tabla_cat)
+check("no limit" not in w.result_note.text(), "con límite, el número")
+f = w.found.model.fitted
+for cambio in (dict(p=.95), dict(alpha=f.b)):
+    antes = {k: getattr(f, k) for k in cambio}
+    for k, v in cambio.items():
+        setattr(f, k, v)
+    w.retranslate_dynamic()
+    check(np.isinf(f.branching) and "earthquake: <b>no limit (p ≤ 1 or α ≥ b)</b><br>" in w.result_note.text()
+          and "–" not in w.result_note.text(), "sin límite con %s" % cambio)
+    for k, v in antes.items():
+        setattr(f, k, v)
+cierra(w)
+
 # ---------------------------------------------------------------- Forecast Evaluation
 print("- Forecast Evaluation")
 w, out = abre(OWForecastEvaluation)
@@ -128,6 +184,29 @@ def tramposo(rows):
 
 
 tramposo.name = "cheat"
+
+
+def al_reves(rows):
+    m = bl.FrequencyLearner()(rows)
+    m.chance = lambda f: .92 - .9 * np.nan_to_num(np.asarray(f.Y, float))
+    return m
+
+
+al_reves.name = "backwards"
+w.set_learner(0, al_reves)
+w.chosen = "backwards"
+pon(w)
+check(re.search("is worse than 4 references</b>: .*, .*, .*, ETAS. Better use one of them", w.verdict.text()), "peor que varias, en plural")
+set_language("es", persist=False)
+w.retranslate()
+check("es peor que 4 referencias</b>" in w.verdict.text() and "Mejor usa una de ellas" in w.verdict.text(), "y en español")
+contra = w.current().against
+w.current().against = {"Poisson": contra["Poisson"]}
+check("es peor que una referencia</b>: Poisson. Mejor usa esa" in w.verdict_text(), "peor que una, en singular")
+set_language("en", persist=False)
+w.retranslate()
+check("is worse than a reference</b>: Poisson. Better use that one" in w.verdict_text(), "y en inglés")
+w.current().against = contra
 
 
 def roto(rows):
