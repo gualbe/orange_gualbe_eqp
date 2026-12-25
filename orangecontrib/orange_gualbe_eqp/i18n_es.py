@@ -423,6 +423,18 @@ ES = {
     "Typical distance (km) of the window's earthquakes from their centre":
         "Distancia típica (km) de los sismos de la ventana a su centro",
     "Mean depth (km) of the window": "Profundidad media (km) de la ventana",
+    "{} of the target circle is outside the area of this catalogue: earthquakes there are "
+    "missing, and some No would be false. Make the circle smaller or download a wider zone.":
+        "El {} del círculo objetivo queda fuera de la zona de este catálogo: faltan los sismos de "
+        "ahí, y algún No sería falso. Haz el círculo más pequeño o descarga una zona mayor.",
+    "The earthquakes above magnitude {} were left out in Catalog Explorer: without them the "
+    "class would be false. Select by dates or by zone only.":
+        "En Catalog Explorer quedaron fuera los sismos por encima de magnitud {}: sin ellos la "
+        "clase sería falsa. Elige solo por fechas o por zona.",
+    "The selection made in Catalog Explorer does not cover the same zone and magnitudes all the "
+    "time: some changes in these indicators come from the selection, not from the Earth.":
+        "La selección de Catalog Explorer no abarca siempre la misma zona y magnitudes: algunos "
+        "cambios de estos indicadores vienen de la selección y no de la Tierra.",
 }
 # {clave: (posición de la cantidad, singular en inglés, singular en español)}
 ONE = {

@@ -22,9 +22,9 @@ import numpy as np
 
 from Orange.data import ContinuousVariable, DiscreteVariable, Domain, StringVariable, Table
 
-from ..i18n import LocalizedError
+from ..i18n import LocalizedError, LocalizedMessage
 from .cancel import check
-from .catalog import DAY, KEY, MAG, TIME, attributes, time_variable
+from .catalog import DAY, KEY, MAG, TIME, attributes, share_outside, time_variable
 from .completeness import LN10, b_from_mean, bins, magnitude_step
 from .geo import EARTH_KM, Zone, unit
 
@@ -73,14 +73,71 @@ def row_times(cat, used, p):
 
 
 def compute(cat, p, should_stop=None, progress=None):
-    """``Result`` con una fila por instante que tenga detrás ``n`` sismos."""
+    """``Result`` con una fila por instante que tenga detrás ``n`` sismos.
+
+    Si el periodo tiene huecos sin observar, cada tramo va por su cuenta: ni los indicadores ni la
+    clase cruzan de uno a otro. La situación actual es solo la del último.
+    """
+    spans = cat.spans
+    if len(spans) == 1:
+        return _compute(cat, p, should_stop, progress)
+    p = copy.copy(p)
+    p.step = _coarse(cat, p)
+    parts, problem = [], None
+    for i, (a, b) in enumerate(spans):
+        try:
+            r = _compute(cat.piece(a, b), p, should_stop, None)
+        except LocalizedError as e:                  # un tramo con pocos sismos no da filas
+            problem = e
+            continue
+        parts.append((r, r.finished | (i == len(spans) - 1)))
+        if progress:
+            progress((i + 1) / len(spans))
+    if not parts:
+        raise problem
+    r = parts[0][0]
+    return Result(r.names, *(np.concatenate([getattr(q, k)[keep] for q, keep in parts])
+                             for k in ("x", "time", "y", "finished", "event")), r.step)
+
+
+def cautions(cat, p):
+    """Lo que el catálogo no puede ver y haría falsa la clase: ``LocalizedMessage``."""
+    out = []
+    share = share_outside(cat, p.zone)
+    if share:
+        out.append(LocalizedMessage(
+            "{} of the target circle is outside the area of this catalogue: earthquakes there are "
+            "missing, and some No would be false. Make the circle smaller or download a wider "
+            "zone.", "%d %%" % round(100 * share) if share >= .01 else "1 %"))
+    for s in cat.recipe.get("steps", ()):
+        if s.get("step") != "selection":
+            continue
+        high = s.get("max_magnitude")
+        if high is not None:
+            out.append(LocalizedMessage(
+                "The earthquakes above magnitude {} were left out in Catalog Explorer: without "
+                "them the class would be false. Select by dates or by zone only.", _short(high)))
+        if s.get("uneven"):
+            out.append(LocalizedMessage(
+                "The selection made in Catalog Explorer does not cover the same zone and magnitudes "
+                "all the time: some changes in these indicators come from the selection, not from "
+                "the Earth."))
+    return out
+
+
+def _coarse(cat, p):
+    """El redondeo, deducido de los primeros sismos: están en el pasado de todas las filas."""
+    known = np.isfinite(cat.mag)
+    return p.step or max(magnitude_step(cat.mag[known & (cat.mag >= p.mref - .05)][:p.n]), .1)
+
+
+def _compute(cat, p, should_stop, progress):
     known = np.isfinite(cat.mag)
     if p.n < 5:
         raise LocalizedError("The window needs at least 5 earthquakes.")
     if not p.horizon > 0:
         raise LocalizedError("The horizon must be longer than 0 days.")
-    # el redondeo se deduce de los primeros sismos: están en el pasado de todas las filas
-    coarse = p.step or max(magnitude_step(cat.mag[known & (cat.mag >= p.mref - .05)][:p.n]), .1)
+    coarse = _coarse(cat, p)
     kref = int(bins(p.mref, coarse))
     used = np.zeros(len(cat), bool)
     used[known] = bins(cat.mag[known], coarse) >= kref
@@ -311,7 +368,7 @@ def tables(cat, p, r, name=None):
         magnitude_step=r.step, characteristic_magnitude=p.characteristic, fit=p.fit,
         groups=list(p.groups), target_magnitude=p.target, horizon_days=p.horizon,
         zone=p.zone.as_dict(), period_start=cat.start, period_end=cat.end,
-        period_known=cat.known_period,
+        period_known=cat.known_period, gaps=[list(g) for g in cat.gaps],
         # quien separe en entrenamiento y prueba tiene que dejar libres estos días
         gap_days=p.horizon,
         uses_future=any(s.get("uses_future") for s in cat.recipe.get("steps", [])))

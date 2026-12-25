@@ -21,7 +21,7 @@ from Orange.data import (ContinuousVariable, DiscreteVariable, Domain, StringVar
                          TimeVariable)
 
 from ..i18n import LocalizedError, LocalizedMessage
-from .geo import wrap
+from .geo import Zone, span, wrap
 
 KEY = "earthquake_catalog"
 DAY = 86400.0
@@ -42,7 +42,7 @@ class Catalog:
     TEXTS = ("magnitude_type", "event_type", "place", "id")
 
     def __init__(self, time, lat, lon, mag, depth=None, magnitude_type=None, event_type=None,
-                 place=None, id=None, start=None, end=None, recipe=None, rows=None):
+                 place=None, id=None, start=None, end=None, recipe=None, rows=None, gaps=()):
         time = np.asarray(time, float)
         n = len(time)
         order = np.argsort(time, kind="stable")
@@ -58,6 +58,8 @@ class Catalog:
         self.known_period = start is not None and end is not None
         self.start = float(start) if start is not None else float(self.time[0]) if n else np.nan
         self.end = float(end) if end is not None else float(self.time[-1]) if n else np.nan
+        #: tramos (desde, hasta) del periodo que no se observaron: lo que falta ahí no es calma
+        self.gaps = [(float(a), float(b)) for a, b in gaps]
         self.recipe = recipe or {}
 
     def __len__(self):
@@ -85,8 +87,31 @@ class Catalog:
         return None
 
     @property
-    def years(self):
-        return (self.end - self.start) / YEAR
+    def spans(self):
+        """Tramos observados, en orden: el periodo menos los huecos."""
+        out, at = [], self.start
+        for a, b in sorted(self.gaps):
+            if b > at and a < self.end:
+                if a > at:
+                    out.append((at, a))
+                at = max(at, b)
+        if at < self.end or not out:
+            out.append((at, max(self.end, at)))
+        return out
+
+    def observed(self, time):
+        """Las fechas contadas solo con el tiempo observado, desde el comienzo del periodo."""
+        time = np.asarray(time, float)
+        out = np.zeros(time.shape)
+        for a, b in self.spans:
+            out += np.clip(time - a, 0, b - a)
+        return out
+
+    def piece(self, start, end):
+        """Lo ocurrido en un tramo, como un catálogo aparte."""
+        out = self.subset((self.time >= start) & (self.time <= end))
+        out.start, out.end, out.gaps = start, end, []
+        return out
 
 
 # -- tabla de Orange ------------------------------------------------------------------------
@@ -102,6 +127,9 @@ def attributes(catalog):
     out.pop("end", None)
     if catalog.known_period:
         out.update(start=catalog.start, end=catalog.end)
+    out.pop("gaps", None)
+    if len(catalog.spans) > 1:
+        out["gaps"] = [list(g) for g in catalog.gaps]
     return out
 
 
@@ -152,9 +180,14 @@ def rows_of(table, catalog, extra=()):
         domain = Domain(out.domain.attributes, out.domain.class_vars,
                         out.domain.metas + tuple(variables))
         old = out.metas
-        out = out.transform(domain)
-        with out.unlocked(out.metas):
-            if old.shape[1]:
+        if not len(out):                             # de una tabla vacía no hay nada que copiar
+            out = Table.from_domain(domain, 0)
+        else:
+            out = out.transform(domain)
+        with out.unlocked(*[out.metas] * (len(out) > 0)):
+            if not len(out):
+                extra = ()
+            elif old.shape[1]:
                 out.metas[:, :old.shape[1]] = old
             for i, (_, values) in enumerate(extra):
                 out.metas[:, old.shape[1] + i] = values
@@ -436,12 +469,12 @@ def from_table(table, columns=None, offset_hours=0.0, day_first=None, swap=False
     if (bad_place & ~bad_time).any():
         notes.append(LocalizedMessage("{} rows without a valid latitude and longitude are left "
                                       "out.", int((bad_place & ~bad_time).sum())))
-    own = _own_recipe(own, time)
+    own = _own_recipe(own, time, table)
     out = Catalog(time[good], lat[good], wrap(lon[good]), mag[good],
                   None if depth is None else depth[good], rows=np.flatnonzero(good),
-                  start=own.get("start"), end=own.get("end"),
+                  start=own.get("start"), end=own.get("end"), gaps=own.get("gaps", ()),
                   recipe={k: v for k, v in own.items()
-                          if k not in ("start", "end", "rows", "first", "last", "version")},
+                          if k not in ("start", "end", "gaps", "rows", "first", "last", "version")},
                   **{k: v[good] for k, v in texts.items()})
     missing = int(np.isnan(out.mag).sum())
     if missing:
@@ -456,9 +489,10 @@ class SwappedError(CatalogError):
                          "Earthquake Catalog.")
 
 
-def _own_recipe(own, time):
+def _own_recipe(own, time, table):
     """La receta de la tabla. El periodo observado solo vale si nadie ha quitado filas por el
-    camino: si alguien recortó las fechas, lo que falta al final no es calma."""
+    camino: si alguien recortó las fechas, lo que falta al final no es calma. Los huecos siguen
+    siéndolo, salvo que alguien haya añadido sismos dentro."""
     if not isinstance(own, dict) or own.get("version") != 1:
         return {}
     own = copy.deepcopy(own)
@@ -468,5 +502,154 @@ def _own_recipe(own, time):
     if not same:
         own.pop("start", None)
         own.pop("end", None)
-        own.setdefault("steps", []).append(dict(step="edited outside the add-on"))
+        edited = dict(step="edited outside the add-on")
+        if _roles_removed(own, table):
+            edited["uses_future"] = True
+        own.setdefault("steps", []).append(edited)
+    if any(((time > a) & (time < b)).any() for a, b in own.get("gaps", ())):
+        own.pop("gaps")
     return own
+
+
+def _roles_removed(own, table):
+    """Si alguien ha quitado a mano réplicas o precursores de «Catalog with Clusters», que es lo
+    mismo que usar la salida Mainshocks: el papel de cada sismo se decidió mirando al futuro."""
+    marked = [s for s in own.get("steps", ()) if s.get("step") == "clusters"]
+    if not marked or not marked[-1].get("roles_use_future"):
+        return False
+    before = marked[-1].get("roles", {})
+    column = [v for v in table.domain.variables + table.domain.metas
+              if isinstance(v, DiscreteVariable) and set(before) <= set(v.values)]
+    if not column:
+        return True                                  # no se puede saber: mejor avisar de más
+    values = _values(table, column[0].name)
+    now = {role: int((values == role).sum()) for role in before}
+    lost = [role for role in before if before[role] and not now[role]]
+    share = len(table) / max(sum(before.values()), 1)
+    # que falten los dos tipos de dependientes, o uno del que por azar quedarían varios
+    return {"Foreshock", "Aftershock"} <= {r for r in before if not now[r]} and bool(lost) \
+        or any(before[role] * share >= 5 for role in lost)
+
+
+# -- elegir una parte -----------------------------------------------------------------------
+
+def choice(cat, dates=None, zone=None, mag=None, depth=None, mode="set"):
+    """Una selección hecha en el mapa o en un gráfico, como diccionario de JSON.
+
+    ``dates``, ``mag`` y ``depth`` son pares; ``zone``, una ``Zone``. Un límite de magnitud o de
+    profundidad que no deja fuera ningún sismo no es un límite.
+    """
+    out = dict(mode=mode)
+    inside = np.ones(len(cat), bool)
+    if dates is not None:
+        out["dates"] = [float(v) for v in dates]
+        inside &= (cat.time >= dates[0]) & (cat.time <= dates[1])
+    if zone is not None:
+        out["zone"] = zone.as_dict()
+        inside &= zone.contains(cat.lat, cat.lon)
+    for name, limits, values in (("mag", mag, cat.mag), ("depth", depth, cat.depth)):
+        if limits is None:
+            continue
+        v = values[inside]
+        with np.errstate(invalid="ignore"):
+            low, high = bool((v < limits[0]).any()), bool((v > limits[1]).any())
+        if low or high:
+            out[name] = [float(limits[0]) if low else None, float(limits[1]) if high else None]
+    return out
+
+
+def guess_choice(cat, hit, mode="set"):
+    """Lo mismo cuando solo se sabe qué sismos son: si son todos los de un periodo, se eligieron
+    unas fechas; si no, la zona que ocupan."""
+    i = np.flatnonzero(hit)
+    if not len(i) or len(i) == len(cat):
+        return dict(mode=mode)
+    if hit[i[0]:i[-1] + 1].all():
+        return choice(cat, dates=(cat.time[i[0]], cat.time[i[-1]]), mode=mode)
+    lat, (west, east) = cat.lat[i], span(cat.lon[i])
+    if lat.max() <= lat.min() or east <= west:
+        return dict(mode=mode)
+    zone = Zone("rectangle", south=lat.min(), north=lat.max(), west=west, east=east)
+    return choice(cat, zone=zone, mode=mode)
+
+
+def selection(cat, hit, choices):
+    """El catálogo de los sismos elegidos, con el periodo, la zona y las magnitudes que de verdad
+    siguen a la vista: fuera de ellos, que no haya sismos no significa nada."""
+    out = cat.subset(hit)
+    cuts = [v for c in choices for v in c.get("dates", ())]
+    edges = np.unique(np.r_[cat.start, np.clip(cuts, cat.start, cat.end), cat.end])
+    spans, seen = [], []
+    for a, b in zip(edges[:-1], edges[1:]):
+        active = _active(choices, (a + b) / 2)
+        if any(c["mode"] != "remove" for c in active):
+            seen.append(active)
+            if spans and spans[-1][1] == a:
+                spans[-1] = spans[-1][0], b
+            else:
+                spans.append((a, b))
+    if not spans:                                    # un solo sismo, o fechas iguales
+        t = out.time if len(out) else np.array([cat.start])
+        spans = [(float(t[0]), float(t[-1]))]
+    out.start, out.end = float(spans[0][0]), float(spans[-1][1])
+    out.gaps = [g for g in cat.gaps] + [(a[1], b[0]) for a, b in zip(spans[:-1], spans[1:])]
+    if out.end < cat.end:
+        out.known_period = True
+    elif not cat.known_period and len(out):          # tampoco se sabía hasta cuándo se observó
+        out.start = float(out.time[0])
+        out.end = float(out.time[-1])
+    low, high, zones, holes = None, None, [], []
+    for active in seen:
+        for c in active:
+            removed = c["mode"] == "remove"
+            m0, m1 = c.get("mag", (None, None))
+            if removed:                              # de quitar un tramo queda el otro lado
+                m0, m1 = (m1, None) if m0 is None else (None, m0)
+            low = m0 if low is None else low if m0 is None else max(low, m0)
+            high = m1 if high is None else high if m1 is None else min(high, m1)
+            if removed:
+                if "zone" in c and c["zone"] not in holes:
+                    holes.append(c["zone"])
+            elif c.get("zone") not in zones:
+                zones.append(c.get("zone"))
+    return out.step("selection", min_magnitude=low, max_magnitude=high,
+                    zones=None if None in zones else zones, holes=holes,
+                    uneven=any(a != seen[0] for a in seen[1:]))
+
+
+def _active(choices, t):
+    """Las selecciones que cuentan en un instante, sin las que ya no cambian nada."""
+    out = []
+    for c in choices:
+        if "dates" in c and not c["dates"][0] <= t <= c["dates"][1]:
+            if c["mode"] == "set":
+                out = []
+            continue
+        limits = {k: v for k, v in c.items() if k != "dates"}
+        if c["mode"] == "set" or len(limits) == 1:   # empezar de nuevo, o añadir o quitar todo
+            out = [] if c["mode"] == "remove" else [dict(limits, mode="add")]
+        elif limits not in out:
+            out.append(limits)
+    return out
+
+
+def share_outside(cat, zone):
+    """Parte de la zona que el catálogo no cubre, según su receta: 0 si la cubre entera o si no
+    dice cuál es la suya."""
+    if zone.kind == "world":
+        return 0.0
+    lat, lon = zone.sample()
+    seen = np.ones(len(lat), bool)
+    if isinstance(cat.recipe.get("zone"), dict):
+        seen &= Zone.from_dict(cat.recipe["zone"]).contains(lat, lon)
+    for s in cat.recipe.get("steps", ()):
+        if s.get("step") != "selection":
+            continue
+        if s.get("zones") is not None:
+            inside = np.zeros(len(lat), bool)
+            for z in s["zones"]:
+                inside |= Zone.from_dict(z).contains(lat, lon)
+            seen &= inside
+        for z in s.get("holes", ()):
+            seen &= ~Zone.from_dict(z).contains(lat, lon)
+    return float(1 - seen.mean())

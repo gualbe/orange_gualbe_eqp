@@ -86,6 +86,23 @@ class Zone:
         return inside & (lon >= self.west) & (lon <= self.east) \
             | inside & (lon == -180.0) & (self.east == 180.0)
 
+    def sample(self, n=4000):
+        """Puntos repartidos por igual en un círculo, también cerca del borde: ``(lat, lon)``."""
+        if self.kind != "circle":
+            raise ValueError(self.kind)
+        i = np.arange(n) + .5
+        edge = np.arange(360) * math.pi / 180
+        turn = np.r_[i * math.pi * (3 - math.sqrt(5)), edge]
+        # área de un casquete: proporcional a 1 − cos(ángulo)
+        top = 1 - math.cos(self.km * .999 / EARTH_KM)
+        away = np.arccos(1 - np.r_[i / n, np.ones(360)] * top)
+        lat0 = math.radians(self.lat)
+        lat = np.arcsin(np.clip(math.sin(lat0) * np.cos(away)
+                                + math.cos(lat0) * np.sin(away) * np.cos(turn), -1, 1))
+        lon = np.arctan2(np.sin(turn) * np.sin(away) * math.cos(lat0),
+                         np.cos(away) - math.sin(lat0) * np.sin(lat))
+        return np.degrees(lat), wrap(np.degrees(lon) + self.lon)
+
     def boxes(self):
         """Rectángulos (sur, norte, oeste, este) que cubren la zona, sin cruzar el meridiano
         180; vacío si es el mundo entero."""

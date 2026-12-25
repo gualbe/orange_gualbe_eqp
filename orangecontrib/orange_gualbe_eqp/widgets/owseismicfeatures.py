@@ -74,6 +74,8 @@ def _compute(table, known, o, state):
     if o["auto_mref"]:
         if step:
             r.mref, r.measured = step["mc"], "quality"
+            r.mref = max([r.mref] + [s["min_magnitude"] for s in c.recipe["steps"]
+                                     if s.get("min_magnitude") is not None])
         else:
             mag = c.mag[np.isfinite(c.mag)]
             width = max(gr.magnitude_step(mag), .1)
@@ -87,6 +89,7 @@ def _compute(table, known, o, state):
     r.params = p = ft.Params(
         r.mref, o["target"], o["horizon"], o["n"], o["every"], r.mref + o["above"], o["fit"],
         o["groups"], o["zone"])
+    r.cautions = ft.cautions(c, p)
     r.result = ft.compute(c, p, stop, progress)
     r.tables = ft.tables(c, p, r.result, getattr(table, "name", None))
     r.future = r.tables[0].attributes[ft.FEATURES_KEY]["uses_future"]
@@ -112,6 +115,7 @@ class OWSeismicFeatures(EqpWidget):
     class Warning(EqpWidget.Warning):
         future = Msg("{}")
         target_low = Msg("{}")
+        outside = Msg("{}")
         balance = Msg("{}")
 
     rows = Setting("event")
@@ -318,7 +322,8 @@ class OWSeismicFeatures(EqpWidget):
     def run(self):
         self.halt()
         self.clear_notes()
-        for m in (self.Warning.future, self.Warning.target_low, self.Warning.balance):
+        for m in (self.Warning.future, self.Warning.target_low, self.Warning.balance,
+                  self.Warning.outside):
             self.clear_msg(m)
         self._tell_controls()
         if self.table is None:
@@ -350,6 +355,8 @@ class OWSeismicFeatures(EqpWidget):
             self.say(self.Warning.future, "This catalogue was declustered using the future: the "
                      "indicators know what came later and any forecast made with them will look "
                      "better than it is. Use the complete catalogue.")
+        if r.cautions:
+            self.say_all(self.Warning.outside, r.cautions)
         if r.params.target < r.mref:
             self.say(self.Warning.target_low, "The target magnitude is below the reference one: "
                      "the catalogue misses some of those earthquakes, and the class would be "

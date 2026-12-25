@@ -14,7 +14,7 @@ from Orange.widgets.utils.widgetpreview import WidgetPreview
 from Orange.widgets.widget import Input, Output
 
 from ..core import catalog as cat_
-from ..core.geo import wrap
+from ..core.geo import Zone, wrap
 from ..i18n import tr
 from ._base import EqpWidget
 from ._common import (BLUE, ORANGE, Note, NumberAxis, Plot, TimeAxis, boolean, dark_ink, date,
@@ -78,6 +78,7 @@ class OWCatalogExplorer(EqpWidget):
             chosen=_chosen))
         self.table = self.catalog = None
         self.selected = np.zeros(0, bool)
+        self.choices = []                   # con qué fechas, zonas o límites se eligió
         self._cursor = None                 # instante de la animación, o None
         self._rubber = None
 
@@ -214,10 +215,11 @@ class OWCatalogExplorer(EqpWidget):
         self._cursor = None
         self._quiet(self.slider, 1000)
         n = 0 if found is None else len(found)
-        self.selected = np.zeros(n, bool)
+        self.selected, self.choices = np.zeros(n, bool), []
         if self.chosen and n and self.chosen[0] == _mark(found):
             i = np.array(self.chosen[1], int)
             self.selected[i[i < n]] = True
+            self.choices = list(self.chosen[2])
         c = found if n else cat_.Catalog([], [], [], [])
         size = radii(c.mag)
         color = self._colors(c)
@@ -277,34 +279,60 @@ class OWCatalogExplorer(EqpWidget):
         c = self.catalog
         if c is None:
             return
+        limits = {}
         with np.errstate(invalid="ignore"):
             if panel is self.map:
                 hit = (c.lat >= y0) & (c.lat <= y1)
                 lon = wrap(c.lon - x0) + 360 * (wrap(c.lon - x0) < 0)
                 hit &= lon <= x1 - x0
+                south, north = max(y0, -90), min(y1, 90)
+                if south < north and x1 > x0:
+                    limits["zone"] = Zone("rectangle", south=south, north=north, west=x0, east=x1)
+                if self._cursor is not None:             # lo que aún no ha salido no se elige
+                    limits["dates"] = c.start, self._cursor
             else:
                 hit = (c.time >= x0) & (c.time <= x1)
+                limits["dates"] = x0, x1 if self._cursor is None else min(x1, self._cursor)
                 if panel is not self.totals:
                     v = c.mag if panel is self.magnitudes else c.depth
                     hit &= (v >= y0) & (v <= y1)
-        self.select(hit & self._visible(), keys)
+                    limits["mag" if panel is self.magnitudes else "depth"] = y0, y1
+        if self.min_shown > -9.9:
+            low, high = limits.get("mag", (-np.inf, np.inf))
+            limits["mag"] = max(low, self.min_shown - 1e-6), high
+        self.select(hit & self._visible(), keys, limits)
 
     def _clicked(self, _, keys):
         if not keys & (Qt.KeyboardModifier.ShiftModifier | Qt.KeyboardModifier.ControlModifier):
             self.select(None)
 
-    def select(self, hit, keys=Qt.KeyboardModifier.NoModifier):
-        """Mayúsculas añade a lo elegido; Control (Comando) lo quita."""
+    def select(self, hit, keys=Qt.KeyboardModifier.NoModifier, limits=None):
+        """Mayúsculas añade a lo elegido; Control (Comando) lo quita. ``limits`` son las fechas,
+        la zona, las magnitudes o las profundidades elegidas; sin ellos, se deducen."""
         if hit is None:
-            hit = np.zeros(len(self.selected), bool)
+            hit, mode = np.zeros(len(self.selected), bool), "set"
         elif keys & Qt.KeyboardModifier.ShiftModifier:
-            hit = self.selected | hit
+            mode = "add"
         elif keys & Qt.KeyboardModifier.ControlModifier:
-            hit = self.selected & ~hit
-        if (hit == self.selected).all():
+            mode = "remove"
+        else:
+            mode = "set"
+        c = self.catalog
+        if c is None or not len(c):
             return
-        self.selected = hit
-        self.chosen = (_mark(self.catalog), np.flatnonzero(hit).tolist()) if hit.any() else None
+        made = cat_.guess_choice(c, hit, mode) if limits is None \
+            else cat_.choice(c, mode=mode, **limits)
+        if mode == "add":
+            hit = self.selected | hit
+        elif mode == "remove":
+            hit = self.selected & ~hit
+        choices = [made] if mode == "set" else self.choices + [made]
+        if not hit.any():
+            choices = []
+        if (hit == self.selected).all() and choices == self.choices:
+            return
+        self.selected, self.choices = hit, choices
+        self.chosen = (_mark(c), np.flatnonzero(hit).tolist(), choices) if hit.any() else None
         self._remark()
         self.commit.deferred()
 
@@ -406,7 +434,7 @@ class OWCatalogExplorer(EqpWidget):
         self.Outputs.annotated.send(cat_.rows_of(
             self.table, c, [(mark, self.selected.astype(float))]))
         self.Outputs.selected.send(
-            cat_.rows_of(self.table, c.subset(self.selected).step("selection"))
+            cat_.rows_of(self.table, cat_.selection(c, self.selected, self.choices))
             if self.selected.any() else None)
 
     # -- textos
@@ -504,8 +532,17 @@ def _mark(c):
 def _chosen(v):
     if v is None:
         return None
-    mark, index = v
-    return list(mark), [int(i) for i in index if i >= 0]
+    mark, index, choices = v
+    for c in choices:
+        if c["mode"] not in ("set", "add", "remove"):
+            raise ValueError(c)
+        if "zone" in c:
+            Zone.from_dict(c["zone"])
+        [float(t) for t in c.get("dates", ())]
+        for name in ("mag", "depth"):
+            low, high = c.get(name, (None, None))
+            [float(t) for t in (low, high) if t is not None]
+    return list(mark), [int(i) for i in index if i >= 0], [dict(c) for c in choices]
 
 
 if __name__ == "__main__":  # pragma: no cover

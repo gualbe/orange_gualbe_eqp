@@ -61,8 +61,9 @@ def _decluster(table, known, links, o, state):
                 r.threshold = r.mixture.threshold
             else:
                 r.from_chance = True
+                some = np.random.default_rng(0).permutation(len(c))[:dc.SAMPLE]
                 chance = dc.nearest(dc.shuffled(c), o["b"], o["df"], stop,
-                                    lambda v: progress(.8 + .15 * v)).eta
+                                    lambda v: progress(.8 + .15 * v), some).eta
                 chance = chance[np.isfinite(chance)]
                 r.threshold = float(np.quantile(chance, dc.FALLBACK)) if len(chance) else -5.0
         else:
@@ -70,8 +71,9 @@ def _decluster(table, known, links, o, state):
         r.clusters = dc.families(near, r.threshold, c.mag, r.causal)
     progress(.97)
     keep = r.clusters.kept
-    r.before = dc.poisson_test(c.time, c.start, c.end)
-    r.after = dc.poisson_test(c.time[keep], c.start, c.end)
+    seen, length = c.observed(c.time), float(c.observed(c.end))      # sin los huecos
+    r.before = dc.poisson_test(seen, 0, length)
+    r.after = dc.poisson_test(seen[keep], 0, length)
     return r
 
 
@@ -269,7 +271,10 @@ class OWDeclustering(EqpWidget):
             step.update(b=self.b_value, df=self.dimension, threshold=round(r.threshold, 4))
         done = r.cat.step("declustering", **step)
         self.Outputs.mainshocks.send(cat_.rows_of(r.table, done.subset(k.kept)))
-        self.Outputs.clusters.send(cat_.rows_of(r.table, r.cat, [
+        roles = dict(zip(dc.KINDS, np.bincount(k.kind, minlength=len(dc.KINDS)).tolist()))
+        marked = r.cat.step("clusters", method=self.method, roles_use_future=not r.causal,
+                            roles=roles)
+        self.Outputs.clusters.send(cat_.rows_of(r.table, marked, [
             (ContinuousVariable("Cluster", 0), k.group + 1.0),
             (ContinuousVariable("Cluster Size", 0), k.size.astype(float)),
             (DiscreteVariable("Role", values=dc.KINDS), k.kind.astype(float)),
