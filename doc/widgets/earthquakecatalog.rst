@@ -71,7 +71,7 @@ Earthquake Catalog
 
    - *Spain*: search in the `catalogue of the Instituto Geográfico Nacional
      <https://www.ign.es/web/ign/portal/sis-catalogo-terremotos>`_, download it as CSV and
-     open the file here. Its data are CC BY 4.0: cite the IGN.
+     open the file here. Its licence is compatible with CC BY 4.0: cite the IGN.
    - *Chile*: the Centro Sismológico Nacional publishes `its terms of use
      <https://www.sismologia.cl/accesos/uso-de-datos.html>`_, which allow academic and
      outreach use citing “Centro Sismológico Nacional de la Universidad de Chile”; any other
@@ -147,7 +147,7 @@ Earthquake Catalog
 
    - *España*: busca en el `catálogo del Instituto Geográfico Nacional
      <https://www.ign.es/web/ign/portal/sis-catalogo-terremotos>`_, descárgalo como CSV y
-     abre aquí el fichero. Sus datos son CC BY 4.0: cita al IGN.
+     abre aquí el fichero. Su licencia es compatible con CC BY 4.0: cita al IGN.
    - *Chile*: el Centro Sismológico Nacional publica `sus condiciones de uso
      <https://www.sismologia.cl/accesos/uso-de-datos.html>`_, que permiten el uso académico y
      de divulgación citando «Centro Sismológico Nacional de la Universidad de Chile»;

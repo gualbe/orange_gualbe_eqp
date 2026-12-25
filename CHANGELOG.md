@@ -25,3 +25,5 @@ ocho widgets en inglés y español:
 - **Earthquake Forecast**: la probabilidad del plazo que empieza ahora, junto a las referencias, a lo que
   pasó con valores parecidos y a la antigüedad de los datos.
 - Tres workflows de ejemplo con los sismos de Hualien (Taiwán).
+- Manual de usuario en español, en [la web](https://gualbe.github.io/orange_gualbe_eqp/), PDF y Word: las ideas
+  necesarias, los widgets control a control, los 27 indicadores y diez ejercicios con sus datos.

@@ -32,6 +32,9 @@ orange_gualbe_eqp
    To start with a ready-made case, open **Help → Example Workflows** in the menu of
    Orange: those of this add-on start with “Earthquake Prediction”.
 
+   To learn step by step there is a `user manual <https://gualbe.github.io/orange_gualbe_eqp/>`__, in
+   Spanish, with ten exercises.
+
 .. container:: lang-es
 
    Add-on **Earthquake Prediction** para Orange Data Mining: de un catálogo sísmico a un
@@ -59,6 +62,9 @@ orange_gualbe_eqp
 
    Para empezar con un caso resuelto, abre **Help → Example Workflows** en el menú de Orange:
    los de este add-on empiezan por «Earthquake Prediction».
+
+   Para aprender paso a paso hay un `manual de usuario
+   <https://gualbe.github.io/orange_gualbe_eqp/>`__ con diez ejercicios.
 
 .. toctree::
    :maxdepth: 1

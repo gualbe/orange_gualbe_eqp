@@ -88,3 +88,29 @@ Data included in this package:
 
 Data that the user downloads with this add-on belong to each seismic service
 (USGS, EMSC, INGV, ISC, GEOFON, SCEDC) and are not included in this package.
+
+
+User manual
+-----------
+
+The user manual (manual/ and its web version in docs/), which is not included
+in the distributed package, shows screenshots of Orange with its icons, under
+the terms stated above. Its exercises use these data, in manual/datos/ and
+docs/descargas/:
+
+- japon_usgs.csv, mundo_usgs.csv, sur_espana_usgs.csv: U.S. Geological Survey,
+  Advanced National Seismic System (ANSS) Comprehensive Catalog, downloaded on
+  2026-12-25. Public domain. <https://doi.org/10.5066/F7MS3QZH>
+
+- sur_espana_emsc.csv: EMSC-CSEM, SeismicPortal, downloaded on 2026-12-25.
+  Creative Commons Attribution 4.0 International; only the format has been
+  changed. <https://www.seismicportal.eu> <https://creativecommons.org/licenses/by/4.0/>
+
+Its web version includes these fonts, in WOFF2 format, each under the SIL Open
+Font License, version 1.1; the license texts are next to the fonts, in
+manual/fuentes/web/estatico/fuentes/ and docs/assets/fuentes/:
+
+- Bricolage Grotesque, Copyright 2022 The Bricolage Grotesque Project Authors
+  (https://github.com/ateliertriay/bricolage)
+- Red Hat Text and Red Hat Mono, Copyright 2024 The Red Hat Project Authors
+  (https://github.com/RedHatOfficial/RedHatFont)
