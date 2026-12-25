@@ -131,8 +131,10 @@ def comprueba_contenido():
     f = nodo(pronostico, "Seismic Features").found
     check(f.params.every == 7, "una fila cada 7 días")
     e = nodo(pronostico, "Forecast Evaluation").found.e
-    check([s.verdict() for s in e.methods if s.kind == "model"] == ["worse"],
-          "la regresión logística es peor que las referencias")
+    (logistica,) = (s for s in e.methods if s.kind == "model")
+    peor_que = [n for n, d in logistica.against.items() if d.verdict == "worse"]
+    check(logistica.verdict() == "worse" and len(peor_que) == len(logistica.against) == 4,
+          f"la regresión logística es peor que las cuatro referencias: {peor_que}")
     w = nodo(pronostico, "Earthquake Forecast")
     poisson = dict(w.found.references)["Poisson"]
     check(w.found.name == "ETAS" and round(w.found.p, 2) == .11 and round(poisson, 2) == .10,

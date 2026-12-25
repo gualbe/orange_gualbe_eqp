@@ -176,7 +176,9 @@ otro_.__enter__()
 uno.__exit__()
 dentro = hilos()
 otro_.__exit__()
-check(set(dentro) == {1} and hilos() == antes_, "BLAS, a uno mientras quede alguien evaluando y luego como estaba %s" % antes_)
+# Orange-Gualbe.app usa Accelerate, que no se puede limitar así ni lo necesita: allí la lista está vacía
+check(all(x == 1 for x in dentro) and len(dentro) == len(antes_) and hilos() == antes_,
+      "BLAS, a uno mientras quede alguien evaluando y luego como estaba %s" % antes_)
 
 # - falsos «mejora»: la medida grande, guardada, y una pequeña aquí -
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "datos", "falsos_positivos.json"), encoding="utf-8") as f:

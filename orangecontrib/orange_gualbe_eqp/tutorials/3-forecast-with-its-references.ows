@@ -28,9 +28,9 @@
 		<text id="0" type="text/plain" rect="(20, 330, 400, 170)" font-family="Helvetica" font-size="14">To forecast, better one row every 7 days than one per earthquake: the present is any day, not just after an earthquake.
 
 Para pronosticar, mejor una fila cada 7 días que una por sismo: el presente es un día cualquiera, no justo después de un sismo.</text>
-		<text id="1" type="text/plain" rect="(620, 420, 380, 170)" font-family="Helvetica" font-size="14">Here the logistic regression is worse than the references. So the forecast is made with ETAS, one of them, and not with it.
+		<text id="1" type="text/plain" rect="(620, 420, 380, 170)" font-family="Helvetica" font-size="14">Here the logistic regression is worse than the four references. So the forecast is made with one of them, ETAS, and not with it.
 
-Aquí la regresión logística es peor que las referencias. Por eso el pronóstico se hace con ETAS, que es una de ellas, y no con ella.</text>
+Aquí la regresión logística es peor que las cuatro referencias. Por eso el pronóstico se hace con una de ellas, ETAS, y no con ella.</text>
 		<text id="2" type="text/plain" rect="(880, 40, 330, 190)" font-family="Helvetica" font-size="14">11 % for 30 days, close to the 10 % of Poisson: nothing large had just happened. The data end on 2024-12-26, and the widget warns that they are old.
 
 11 % en 30 días, cerca del 10 % de Poisson: no acababa de pasar nada grande. Los datos terminan el 2024-12-26, y el widget avisa de que son antiguos.</text>

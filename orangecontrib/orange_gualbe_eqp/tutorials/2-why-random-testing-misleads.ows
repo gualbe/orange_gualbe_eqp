@@ -4,10 +4,10 @@
 		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="hualien.csv" position="(90, 260)" />
 		<node id="1" name="Earthquake Catalog" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owearthquakecatalog.OWEarthquakeCatalog" project_name="orange_gualbe_eqp" version="" title="Earthquake Catalog" position="(240, 260)" />
 		<node id="2" name="Catalog Quality" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owcatalogquality.OWCatalogQuality" project_name="orange_gualbe_eqp" version="" title="Catalog Quality" position="(390, 260)" />
-		<node id="3" name="Seismic Features" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owseismicfeatures.OWSeismicFeatures" project_name="orange_gualbe_eqp" version="" title="Seismic Features" position="(540, 260)" />
-		<node id="4" name="Random Forest" qualified_name="Orange.widgets.model.owrandomforest.OWRandomForest" project_name="Orange3" version="" title="Random Forest" position="(540, 130)" />
-		<node id="5" name="Test and Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" version="" title="At random" position="(780, 130)" />
-		<node id="6" name="Forecast Evaluation" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owforecastevaluation.OWForecastEvaluation" project_name="orange_gualbe_eqp" version="" title="Forecast Evaluation" position="(780, 330)" />
+		<node id="3" name="Seismic Features" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owseismicfeatures.OWSeismicFeatures" project_name="orange_gualbe_eqp" version="" title="Seismic Features" position="(560, 220)" />
+		<node id="4" name="Random Forest" qualified_name="Orange.widgets.model.owrandomforest.OWRandomForest" project_name="Orange3" version="" title="Random Forest" position="(560, 80)" />
+		<node id="5" name="Test and Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" version="" title="At random" position="(780, 80)" />
+		<node id="6" name="Forecast Evaluation" qualified_name="orangecontrib.orange_gualbe_eqp.widgets.owforecastevaluation.OWForecastEvaluation" project_name="orange_gualbe_eqp" version="" title="Forecast Evaluation" position="(780, 380)" />
 	</nodes>
 	<links>
 		<link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
@@ -20,13 +20,13 @@
 		<link id="7" source_node_id="2" sink_node_id="6" source_channel="Complete Catalog" sink_channel="Catalog" enabled="true" source_channel_id="complete" sink_channel_id="catalog" />
 	</links>
 	<annotations>
-		<text id="0" type="text/plain" rect="(870, 40, 330, 190)" font-family="Helvetica" font-size="14">At random, the forest seems almost perfect: AUC 0.95. But consecutive rows share the same earthquakes ahead: it has already seen the answer in the row next to it.
+		<text id="0" type="text/plain" rect="(870, 20, 330, 190)" font-family="Helvetica" font-size="14">At random, the forest seems almost perfect: AUC 0.95. But consecutive rows share the same earthquakes ahead: it has already seen the answer in the row next to it.
 
 Al azar, el bosque parece casi perfecto: AUC 0,95. Pero las filas seguidas comparten los mismos sismos por venir: ya ha visto la respuesta en la fila de al lado.</text>
-		<text id="1" type="text/plain" rect="(870, 260, 330, 210)" font-family="Helvetica" font-size="14">Learning from the past and tested with the future, it drops to 0.62. ETAS, that only knows about aftershocks, reaches 0.71. It cannot be told whether the forest improves on the references.
+		<text id="1" type="text/plain" rect="(870, 310, 330, 210)" font-family="Helvetica" font-size="14">Learning from the past and tested with the future, it drops to 0.62. ETAS, that only knows about aftershocks, reaches 0.71. It cannot be told whether the forest improves on the references.
 
 Aprendiendo del pasado y probado con el futuro, se queda en 0,62. ETAS, que solo sabe de réplicas, llega a 0,71. No se puede saber si el bosque mejora a las referencias.</text>
-		<text id="2" type="text/plain" rect="(300, 380, 420, 150)" font-family="Helvetica" font-size="14">Open Forecast Evaluation and look at the column “Improves?” and at the intervals: with 20 blocks of time there is a lot of uncertainty.
+		<text id="2" type="text/plain" rect="(230, 440, 420, 150)" font-family="Helvetica" font-size="14">Open Forecast Evaluation and look at the column “Improves?” and at the intervals: with 20 blocks of time there is a lot of uncertainty.
 
 Abre Forecast Evaluation y mira la columna «¿Mejora?» y los intervalos: con 20 bloques de tiempo hay mucha incertidumbre.</text>
 	</annotations>

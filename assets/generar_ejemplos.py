@@ -86,12 +86,12 @@ EJEMPLOS = [
             "datos": ("OWFile", "hualien.csv", (90, 260), datos_del_ejemplo("hualien.csv")),
             "catalogo": ("OWEarthquakeCatalog", None, (240, 260), {"source": "data"}),
             "calidad": ("OWCatalogQuality", None, (390, 260), {}),
-            "indicadores": ("OWSeismicFeatures", None, (540, 260),
+            "indicadores": ("OWSeismicFeatures", None, (560, 220),
                             {"target": 6.0, "horizon": 30.0}),
-            "bosque": ("OWRandomForest", None, (540, 130),
+            "bosque": ("OWRandomForest", None, (560, 80),
                        {"n_estimators": 100, "use_random_state": True}),
-            "azar": ("OWTestAndScore", "At random", (780, 130), {"n_folds": 2}),
-            "tiempo": ("OWForecastEvaluation", None, (780, 330), {}),
+            "azar": ("OWTestAndScore", "At random", (780, 80), {"n_folds": 2}),
+            "tiempo": ("OWForecastEvaluation", None, (780, 380), {}),
         },
         enlaces=[("datos", "Data", "catalogo", "Data"),
                  ("catalogo", "Catalog", "calidad", "Catalog"),
@@ -101,21 +101,21 @@ EJEMPLOS = [
                  ("indicadores", "Features", "tiempo", "Data"),
                  ("bosque", "Learner", "tiempo", "Learner"),
                  ("calidad", "Complete Catalog", "tiempo", "Catalog")],
-        notas=[(870, 40, 330, 190, en_es(
+        notas=[(870, 20, 330, 190, en_es(
                     "At random, the forest seems almost perfect: AUC 0.95. But consecutive rows "
                     "share the same earthquakes ahead: it has already seen the answer in the row "
                     "next to it.",
                     "Al azar, el bosque parece casi perfecto: AUC 0,95. Pero las filas seguidas "
                     "comparten los mismos sismos por venir: ya ha visto la respuesta en la fila de "
                     "al lado.")),
-               (870, 260, 330, 210, en_es(
+               (870, 310, 330, 210, en_es(
                     "Learning from the past and tested with the future, it drops to 0.62. ETAS, "
                     "that only knows about aftershocks, reaches 0.71. It cannot be told whether the "
                     "forest improves on the references.",
                     "Aprendiendo del pasado y probado con el futuro, se queda en 0,62. ETAS, que "
                     "solo sabe de réplicas, llega a 0,71. No se puede saber si el bosque mejora a "
                     "las referencias.")),
-               (300, 380, 420, 150, en_es(
+               (230, 440, 420, 150, en_es(
                     "Open Forecast Evaluation and look at the column “Improves?” and at the "
                     "intervals: with 20 blocks of time there is a lot of uncertainty.",
                     "Abre Forecast Evaluation y mira la columna «¿Mejora?» y los intervalos: con 20 "
@@ -156,10 +156,10 @@ EJEMPLOS = [
                     "Para pronosticar, mejor una fila cada 7 días que una por sismo: el presente es "
                     "un día cualquiera, no justo después de un sismo.")),
                (620, 420, 380, 170, en_es(
-                    "Here the logistic regression is worse than the references. So the forecast is "
-                    "made with ETAS, one of them, and not with it.",
-                    "Aquí la regresión logística es peor que las referencias. Por eso el pronóstico "
-                    "se hace con ETAS, que es una de ellas, y no con ella.")),
+                    "Here the logistic regression is worse than the four references. So the forecast "
+                    "is made with one of them, ETAS, and not with it.",
+                    "Aquí la regresión logística es peor que las cuatro referencias. Por eso el "
+                    "pronóstico se hace con una de ellas, ETAS, y no con ella.")),
                (880, 40, 330, 190, en_es(
                     "11 % for 30 days, close to the 10 % of Poisson: nothing large had just happened. "
                     "The data end on 2024-12-26, and the widget warns that they are old.",

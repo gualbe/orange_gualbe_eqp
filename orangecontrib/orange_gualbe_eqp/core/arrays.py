@@ -20,7 +20,8 @@ class one_thread:
 
     Para los modelos de otros: con el ordenador ocupado, la regresión logística de scikit-learn pasa
     de décimas de segundo a más de un minuto. El límite es del proceso entero; se cuenta cuántos lo
-    piden y lo quita el último, sin depender del orden en que acaben.
+    piden y lo quita el último, sin depender del orden en que acaben. Con Accelerate (el BLAS de
+    macOS) no hace nada, ni hace falta: tarda lo mismo con el ordenador ocupado.
     """
 
     def __enter__(self):

@@ -4,11 +4,15 @@
 """Los ocho widgets en un workflow de Orange, como en el lienzo: crear, conectar, guardar y volver
 a abrir. Los tests que crean el widget a mano no ven los fallos del lienzo."""
 import io
+import os
 import sys
 import time
 import traceback
 
-import _qt
+# Aquí se comprueban las conexiones, no la velocidad de Orange: con el ordenador ocupado, su Test and
+# Score tarda minutos, porque OpenBLAS se reparte entre todos los procesadores
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+import _qt  # noqa: E402
 from _util import check, fin
 
 from AnyQt.QtWidgets import QDialog
