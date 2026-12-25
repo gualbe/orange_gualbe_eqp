@@ -16,6 +16,16 @@ keywords:
   - "orange3 add-on"
   - "earthquakes"
   - "seismology"
+  - "seismicity"
+  - "earthquake catalog"
+  - "earthquake forecasting"
+  - "earthquake prediction"
+  - "ETAS"
+  - "declustering"
+  - "magnitude of completeness"
+  - "Gutenberg-Richter"
+  - "terremotos"
+  - "sismología"
 references:
   - type: software
     title: "EarthquakesETL"

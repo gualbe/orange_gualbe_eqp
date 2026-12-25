@@ -13,7 +13,12 @@ license-files = ["LICENSE", "NOTICE"]
 authors = [
     {name = "Gualberto Asencio Cortés", email = "gualbe@gmail.com"},
 ]
-keywords = ["orange3 add-on", "earthquakes", "seismology", "seismicity", "earthquake forecasting", "declustering", "Gutenberg-Richter"]
+keywords = [
+    "Orange Data Mining", "orange3 add-on", "earthquakes", "seismology",
+    "seismicity", "earthquake catalog", "earthquake forecasting", "earthquake prediction",
+    "ETAS", "declustering", "magnitude of completeness", "Gutenberg-Richter",
+    "terremotos", "sismología",
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",

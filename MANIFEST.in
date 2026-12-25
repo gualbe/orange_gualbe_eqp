@@ -1,0 +1,3 @@
+# Los tests del sdist necesitan sus utilidades (_util.py, _qt.py, _servicio.py…) y sus datos.
+recursive-include tests *.py *.json
+global-exclude *.py[cod] __pycache__ .DS_Store

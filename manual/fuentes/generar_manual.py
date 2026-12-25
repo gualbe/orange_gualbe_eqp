@@ -116,7 +116,8 @@ def introduccion(m):
 def primeros_pasos(m):
     m.h1("2. Instalación y primeros pasos")
     m.h2("2.1. Instalar el add-on")
-    m.p("Necesitas **Orange 3.32 o posterior** y nada más: el resto ya viene con Orange.")
+    m.p("Necesitas **Orange 3.32 o posterior** y nada más: el resto ya viene con Orange. Lo hemos "
+        "probado en macOS con Orange 3.40 y 3.41; en Windows, en Linux y con versiones anteriores, no.")
     m.pasos("En Orange, abre el menú **Options → Add-ons…**",
             "Pulsa **Add more…**, escribe `orange_gualbe_eqp` y acepta.",
             "Marca su casilla en la lista, pulsa **OK** y espera a que termine.",

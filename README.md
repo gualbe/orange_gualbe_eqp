@@ -27,7 +27,7 @@ a forecast that is always compared with what seismology already knows**. Eight w
 
 In Orange: **Options → Add-ons… → Add more…**, type `orange_gualbe_eqp`, and restart Orange. Or with
 `pip`, in the same Python environment as Orange: `pip install orange_gualbe_eqp`. It needs nothing but
-Orange. To start, open **Help → Example Workflows** and look for “Earthquake Prediction”.
+Orange. Tested on macOS with Orange 3.40 and 3.41; not yet on Windows or Linux. To start, open **Help → Example Workflows** and look for “Earthquake Prediction”.
 
 ### User manual
 
@@ -60,7 +60,7 @@ O con `pip`, en el mismo entorno de Python que Orange:
 pip install orange_gualbe_eqp
 ```
 
-No necesita nada más que Orange.
+No necesita nada más que Orange. Se ha probado en macOS con Orange 3.40 y 3.41; en Windows y Linux, todavía no.
 
 ### Widgets
 
