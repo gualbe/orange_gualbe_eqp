@@ -27,7 +27,7 @@ Petición 2026-12-25-eqp-alta. **El diseño y los fallos comprobados de la base 
   inspirado en mi repo pero mejora, amplía y corrige todo lo que consideres, para que sea útil, visual, robusto y eficiente.
   Integrado con la misma filosofía que el resto de addons orange_gualbe.»
 - **Publicar (repo, push, PyPI, release, Zenodo, GitHub Pages) e instalar en las apps exige su permiso expreso, versión a
-  versión. Todavía no lo ha dado.** Hasta entonces, commits locales.
+  versión.** Dado para la 0.1.0 (2026-12-25); para las siguientes hay que volver a pedirlo.
 
 Por defecto, mientras el usuario no diga otra cosa (propuesto por la coordinadora):
 
@@ -80,6 +80,20 @@ Se describen en `assets/generar_ejemplos.py` y se generan con el Python de Orang
 `tests/test_ejemplos.py` los abre y contrasta lo que dicen las notas: si cambia un
 widget o sus ajustes, hay que regenerarlos.
 
+## Manual de usuario
+
+En español: `manual/` (Word y PDF) y `docs/` (web, para GitHub Pages). No se editan a mano: los rehace
+`manual/fuentes/generar.sh`, y con `--capturas` repite los ejercicios con los widgets reales y falla si
+una cifra ya no es la de `cifras.json`. Los textos piden las cifras así: `[[e3_mc]]`.
+
+- Textos: `generar_manual.py` (capítulos 1 a 3), `widgets_texto.py` (4 y 6), `ejercicios_texto.py` (5) y
+  `lectura_texto.py` (7 a 9 y apéndices). `manual_web.py` es el adaptador de la web; `web/` es común a
+  todos los add-ons y no se toca aquí.
+- `manual/datos/` está congelado a 25-12-2026. `datos.py` lo baja otra vez, pero entonces cambian las
+  cifras y hay que revisar los textos.
+- Si cambia un widget, su ayuda, un ejemplo o el veredicto, hay que rehacer el manual con `--capturas`.
+- `docs/` no es `doc/` (la ayuda de los widgets).
+
 ## Pruebas
 
 ```bash
@@ -93,7 +107,7 @@ código distinto de 0 si algo falla.
 ## Ficheros comunes con los otros add-ons
 
 Iguales en todos salvo el nombre del paquete: `.github/workflows/publish.yml`,
-`.gitignore`, `LICENSE`, `assets/ejemplos_lienzo.py`,
+`.gitignore`, `LICENSE`, `assets/ejemplos_lienzo.py`, `manual/fuentes/web/`,
 `tests/comprobar_wheel_ejemplos.py`, `doc/conf.py` (salvo idioma y estáticos), la estructura de
 `pyproject.toml` y la cabecera de `widgets/__init__.py` (`WIDGET_HELP_PATH`). Si un
 cambio toca uno de ellos, dilo en el informe a la coordinadora.
