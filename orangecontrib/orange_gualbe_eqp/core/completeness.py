@@ -247,10 +247,16 @@ def mc_in_time(time, mag, step, method, window, should_stop=None):
 
 def complete_since(windows, mc, step):
     """Fecha desde la que todas las ventanas siguientes son completas en ``mc``; ``None`` si lo
-    son todas y ``nan`` si ni la última lo es."""
+    son todas y ``nan`` si ni la última lo es.
+
+    Una décima de más es ruido de la estimación. Y las ventanas muy breves no cuentan: son las
+    horas que siguen a un sismo grande, cuando la red no da abasto, no una época.
+    """
     if not len(windows):
         return None
-    bad = ~(windows[:, 2] <= mc + step / 2)
+    length = windows[:, 1] - windows[:, 0]
+    brief = length < (windows[-1, 1] - windows[0, 0]) / 100
+    bad = ~(windows[:, 2] <= mc + 1.5 * step) & ~brief
     if not bad.any():
         return None
     i = int(np.flatnonzero(bad)[-1])
