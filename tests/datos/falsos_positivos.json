@@ -1,0 +1,42 @@
+{
+ "repeticiones": 300,
+ "confianza": 0.95,
+ "logistic regression": {
+  "few": 19,
+  "unknown": 172,
+  "worse": 109
+ },
+ "logistic regression sin ETAS": {
+  "few": 19,
+  "no": 281
+ },
+ "random forest": {
+  "few": 19,
+  "unknown": 182,
+  "worse": 99
+ },
+ "random forest sin ETAS": {
+  "few": 19,
+  "no": 281
+ },
+ "timid": {
+  "few": 19,
+  "unknown": 245,
+  "worse": 36
+ },
+ "timid sin ETAS": {
+  "few": 19,
+  "no": 281
+ },
+ "dos igual de buenos": {
+  "better": 9,
+  "few": 19,
+  "unknown": 257,
+  "worse": 15
+ },
+ "sabe algo": {
+  "better": 172,
+  "few": 19,
+  "unknown": 109
+ }
+}
