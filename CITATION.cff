@@ -9,6 +9,7 @@ authors:
 version: "0.1.0"
 date-released: "2026-12-25"
 license: GPL-3.0-or-later
+doi: "10.5281/zenodo.25637805"
 repository-code: "https://github.com/gualbe/orange_gualbe_eqp"
 url: "https://pypi.org/project/orange-gualbe-eqp/"
 keywords:
