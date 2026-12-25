@@ -2,8 +2,6 @@
 # Copyright (C) 2026 Gualberto Asencio Cortés
 # Part of orange_gualbe_eqp. See the LICENSE and NOTICE files for details.
 """De un catálogo a una tabla para aprender: indicadores del pasado y clase del futuro."""
-import math
-
 import numpy as np
 import pyqtgraph as pg
 from AnyQt.QtCore import QSize, Qt
@@ -22,8 +20,8 @@ from ..core import features as ft
 from ..core.geo import Zone
 from ..i18n import tr
 from ._base import EqpWidget, feed
-from ._common import (BLUE, GREEN, ORANGE, Note, TimeAxis, band, boolean, date, num, number,
-                      one_of, percent, plot, rule, sanitize_settings)
+from ._common import (BLUE, GREEN, ORANGE, Note, TimeAxis, band, boolean, date, line, num,
+                      number, one_of, percent, plot, rule, sanitize_settings, yes_spans)
 from ._map import DEPTH_STOPS, MapView, radii, ramp, zone_from_drag
 
 ROWS = (("event", "Each earthquake"), ("step", "A fixed interval"))
@@ -420,18 +418,13 @@ class OWSeismicFeatures(EqpWidget):
         f = r.result
         v = f.x[:, f.names.index(name)]
         t = f.time
-        # tramos de Sí seguidos; son franjas, no una por fila
-        yes = (f.y > 0) & f.finished
-        edges = np.flatnonzero(np.diff(np.r_[False, yes, False].astype(int)))
-        spans = [(t[a], t[min(b, len(t) - 1)]) for a, b in edges.reshape(-1, 2)]
-        for a, b in _merge(spans, (t[-1] - t[0]) / 600)[:400]:
+        for a, b in yes_spans(t, (f.y > 0) & f.finished):
             self.curve.addItem(band(a, b, ORANGE, 60))
         if (~f.finished).any():
             self.curve.addItem(band(t[~f.finished][0], t[-1], GREEN, 60))
         keep = np.isfinite(v)
         if keep.any():
-            tt, vv = _thin(t[keep], v[keep], 3000)
-            self.curve.addItem(pg.PlotDataItem(tt, vv, pen=pg.mkPen(BLUE, width=1.4)))
+            self.curve.addItem(line(t[keep], v[keep], BLUE))
             low, high = np.quantile(v[keep], (.001, .999))
             pad = (high - low) * .08 or .5
             self.curve.setYRange(low - pad, high + pad, padding=0)
@@ -487,30 +480,6 @@ class OWSeismicFeatures(EqpWidget):
 
     def sizeHint(self):
         return QSize(1040, 760)
-
-
-def _merge(spans, gap):
-    """Une los tramos separados por menos de lo que se distingue."""
-    out = []
-    for a, b in spans:
-        if out and a - out[-1][1] <= gap:
-            out[-1] = out[-1][0], b
-        else:
-            out.append((a, b))
-    return out
-
-
-def _thin(t, v, most):
-    """Como mucho ``most`` puntos, guardando el mínimo y el máximo de cada tramo."""
-    if len(t) <= most:
-        return t, v
-    size = math.ceil(len(t) / (most // 2))
-    keep = set()
-    for i in range(0, len(t), size):
-        part = v[i:i + size]
-        keep.update((i + int(part.argmin()), i + int(part.argmax())))
-    keep = sorted(keep)
-    return t[keep], v[keep]
 
 
 def _grid(box):

@@ -204,6 +204,46 @@ def plot(left=None, bottom=None, mouse=False):
     return out
 
 
+# -- series largas ----------------------------------------------------------------------
+
+def yes_spans(t, yes):
+    """Las filas seguidas con un Sí, como tramos de tiempo: una franja y no una por fila."""
+    edges = np.flatnonzero(np.diff(np.r_[False, yes, False].astype(int)))
+    spans = [(t[a], t[min(b, len(t) - 1)]) for a, b in edges.reshape(-1, 2)]
+    return merge(spans, (t[-1] - t[0]) / 600)[:400] if spans else []
+
+
+def merge(spans, gap):
+    """Une los tramos separados por menos de lo que se distingue."""
+    out = []
+    for a, b in spans:
+        if out and a - out[-1][1] <= gap:
+            out[-1] = out[-1][0], b
+        else:
+            out.append((a, b))
+    return out
+
+
+def thin(t, v, most):
+    """Como mucho ``most`` puntos, guardando el mínimo y el máximo de cada tramo."""
+    if len(t) <= most:
+        return t, v
+    size = math.ceil(len(t) / (most // 2))
+    keep = set()
+    for i in range(0, len(t), size):
+        part = v[i:i + size]
+        keep.update((i + int(part.argmin()), i + int(part.argmax())))
+    keep = sorted(keep)
+    return t[keep], v[keep]
+
+
+def line(t, v, color, width=1.6):
+    """Una serie que puede ser larga. Con más de 1 de grosor, Qt tarda medio segundo en pintar unos
+    miles de puntos en zigzag; de grosor 1, unos milisegundos."""
+    t, v = thin(t, v, 4000)
+    return pg.PlotDataItem(t, v, pen=pg.mkPen(color, width=width if len(t) < 700 else 1))
+
+
 # -- textos ---------------------------------------------------------------------------
 
 NOTE_WIDTH = 270         # lo más ancho que pide una nota: el panel izquierdo no crece después

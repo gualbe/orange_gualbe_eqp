@@ -435,6 +435,240 @@ ES = {
     "time: some changes in these indicators come from the selection, not from the Earth.":
         "La selección de Catalog Explorer no abarca siempre la misma zona y magnitudes: algunos "
         "cambios de estos indicadores vienen de la selección y no de la Tierra.",
+    # -- referencias, evaluación y pronóstico
+    "Usual frequency": "Frecuencia habitual",
+    "Poisson": "Poisson",
+    "ETAS": "ETAS",
+    "less than {}": "menos del {}",
+    "more than {}": "más del {}",
+    "{} in the next {} days": "{} en los {} días siguientes",
+    "within {} km of {}, {}": "a {} km o menos de {}; {}",
+    "The rows have no date: keep the column “Time” that Seismic Features makes.":
+        "Las filas no tienen fecha: conserva la columna «Time» que hace Seismic Features.",
+    "These data do not come from Seismic Features: the magnitude, the days and the zone of the "
+    "forecast are not known.":
+        "Estos datos no vienen de Seismic Features: no se sabe la magnitud, los días ni la zona del "
+        "pronóstico.",
+    "The catalogue does not cover the dates of the rows: connect the same catalogue that made "
+    "them.":
+        "El catálogo no abarca las fechas de las filas: conecta el mismo catálogo del que salieron.",
+    "The class must have two values, as Seismic Features makes it.":
+        "La clase tiene que tener dos valores, como la hace Seismic Features.",
+    "No row has a known answer to learn from.":
+        "Ninguna fila tiene una respuesta conocida de la que aprender.",
+    "There are only {} earthquakes in the zone to learn from, and it takes {}.":
+        "Solo hay {} sismos en la zona de los que aprender, y hacen falta {}.",
+    "ETAS needs the catalogue: connect it to the input Catalog.":
+        "ETAS necesita el catálogo: conéctalo a la entrada Catalog.",
+    "ETAS needs at least {} earthquakes to learn from, and there are {}.":
+        "ETAS necesita al menos {} sismos de los que aprender, y hay {}.",
+    "Some rows have no date.": "Algunas filas no tienen fecha.",
+    "Recent activity needs the catalogue, or the column “{}” of Seismic Features.":
+        "Actividad reciente necesita el catálogo, o la columna «{}» de Seismic Features.",
+    "Change of the log odds per unit of magnitude":
+        "Cambio del logaritmo de las posibilidades por unidad de magnitud",
+    "μ: background earthquakes per day": "μ: sismos de fondo al día",
+    "Direct aftershocks of an average earthquake": "Réplicas directas de un sismo medio",
+    "α: how much more large ones have": "α: cuántas más tienen los grandes",
+    "c (days)": "c (días)",
+    "p: how fast they fade": "p: lo deprisa que se apagan",
+    "Earthquakes per year, from the reference magnitude":
+        "Sismos al año, desde la magnitud de referencia",
+    "Earthquakes per year, from the target magnitude": "Sismos al año, desde la magnitud objetivo",
+    "μ: earthquakes per day": "μ: sismos al día",
+    "Aftershocks: none can be told apart from chance":
+        "Réplicas: no se distingue ninguna del azar",
+    "ETAS did not converge with these earthquakes.": "ETAS no ha convergido con estos sismos.",
+    "ETAS did not converge: {} goes to its limit, so these earthquakes do not determine it.":
+        "ETAS no ha convergido: {} se va a su límite, así que estos sismos no lo determinan.",
+    "It does not give a probability for every row.": "No da una probabilidad para cada fila.",
+    "There are {} rows with a known answer, and it takes at least {}.":
+        "Hay {} filas con la respuesta conocida, y hacen falta al menos {}.",
+    "There is not enough past to learn from: before each test there must be {} rows, with some Yes "
+    "and some No. Use a longer catalogue, a smaller magnitude or a shorter term.":
+        "No hay bastante pasado del que aprender: antes de cada prueba tiene que haber {} filas, con "
+        "algún Sí y algún No. Usa un catálogo más largo, una magnitud menor o un plazo más corto.",
+    "There is no current situation: connect that output of Seismic Features.":
+        "No hay situación actual: conecta la salida Current Situation de Seismic Features.",
+    "This model does not answer Yes or No: train it with the output Features of Seismic Features.":
+        "Este modelo no responde Sí o No: entrénalo con la salida Features de Seismic Features.",
+    "These rows already have their answer: connect the output Current Situation of Seismic "
+    "Features.":
+        "Estas filas ya tienen su respuesta: conecta la salida Current Situation de Seismic "
+        "Features.",
+    "The model and the current situation are of different forecasts: “{}” and “{}”.":
+        "El modelo y la situación actual son de pronósticos distintos: «{}» y «{}».",
+    # -- Seismic Baselines
+    "Reference": "Referencia",
+    "Poisson, a constant rate": "Poisson, una tasa constante",
+    "ETAS, with aftershocks": "ETAS, con réplicas",
+    "Look back": "Mirar atrás",
+    "Name in other widgets": "Nombre en otros widgets",
+    "What it has learned": "Lo que ha aprendido",
+    "Earthquakes at a constant rate, with the magnitudes of Gutenberg-Richter. It always gives the "
+    "same probability.":
+        "Sismos a una tasa constante, con las magnitudes de Gutenberg-Richter. Siempre da la misma "
+        "probabilidad.",
+    "Logistic regression on one single number: the largest magnitude of the last days.":
+        "Regresión logística con un solo número: la mayor magnitud de los últimos días.",
+    "Every earthquake can have aftershocks, more the larger it is, and they fade with time. It is "
+    "the hardest reference to beat. It needs the catalogue.":
+        "Cada sismo puede tener réplicas, más cuanto mayor es, y se apagan con el tiempo. Es la "
+        "referencia más difícil de mejorar. Necesita el catálogo.",
+    "Probability that it gives to each row; in grey, when the answer was Yes":
+        "Probabilidad que da a cada fila; en gris, cuando la respuesta fue Sí",
+    "Nothing yet: connect the output Features of Seismic Features.":
+        "Todavía nada: conecta la salida Features de Seismic Features.",
+    "The part of the rows with Yes: {}.": "La parte de las filas con Sí: {}.",
+    "<b>{}</b>, for {}: it has learned from {} rows. These are the rows it learned from: they do not "
+    "say how good it is. For that, connect it to Forecast Evaluation.":
+        "<b>{}</b>, para {}: ha aprendido de {} filas. Estas son las filas de las que ha aprendido: "
+        "no dicen lo bueno que es. Para eso, conéctalo a Forecast Evaluation.",
+    "This catalogue was declustered using the future: what is learned from it will look better than "
+    "it is. Use the complete catalogue.":
+        "A este catálogo se le quitaron las réplicas usando el futuro: lo que se aprenda de él "
+        "parecerá mejor de lo que es. Usa el catálogo completo.",
+    # -- Forecast Evaluation
+    "Test": "Prueba",
+    "Only to learn, the first": "Solo para aprender, el primer",
+    "Cuts in the rest": "Cortes en el resto",
+    "What was tested": "Lo que se ha probado",
+    "Each cut learns only from the rows whose term had ended when it begins, and is tested with what "
+    "came after.":
+        "Cada corte aprende solo de las filas cuyo plazo había terminado cuando empieza, y se prueba "
+        "con lo que vino después.",
+    "Connect the output Features of Seismic Features.":
+        "Conecta la salida Features de Seismic Features.",
+    "Improves?": "¿Mejora?",
+    "Whether it improves on all the references.": "Si mejora a todas las referencias.",
+    "AUC": "AUC",
+    "Area under the ROC curve: how often it gives more probability to a Yes than to a No. 0.5 is "
+    "chance; 1, perfect.":
+        "Área bajo la curva ROC: cuántas veces da más probabilidad a un Sí que a un No. 0,5 es el "
+        "azar; 1, perfecto.",
+    "Precision": "Precisión",
+    "Average precision: how right it is when it gives high values. Compare it with the frequency of "
+    "Yes.":
+        "Precisión media: cuánto acierta cuando da valores altos. Compárala con la frecuencia de "
+        "Sí.",
+    "Brier": "Brier",
+    "Mean square error of the probabilities. The smaller, the better. The verdict is made with this "
+    "one.":
+        "Error cuadrático medio de las probabilidades. Cuanto menor, mejor. El veredicto se hace con "
+        "esta.",
+    "R of Hanssen-Kuiper: part of the Yes that it announces, minus part of the No that it announces. "
+    "0 is chance; 1, perfect.":
+        "R de Hanssen-Kuiper: parte de los Sí que anuncia menos parte de los No que anuncia. 0 es el "
+        "azar; 1, perfecto.",
+    "Gain": "Ganancia",
+    "Probability gain: how many times more frequent the Yes are when it announces them. 1 is "
+    "chance.":
+        "Ganancia de probabilidad: cuántas veces más frecuentes son los Sí cuando los anuncia. 1 es "
+        "el azar.",
+    "Yes, it improves": "Sí, mejora",
+    "No, it is worse": "No, es peor",
+    "Cannot be told": "No se sabe",
+    "Too few data": "Pocos datos",
+    "Measures": "Medidas",
+    "Molchan diagram: the lower, the better": "Diagrama de Molchan: cuanto más abajo, mejor",
+    "% of the time": "% del tiempo",
+    "% missed": "% sin anunciar",
+    "Error saved against each reference: when it rises, the model wins":
+        "Error ahorrado frente a cada referencia: cuando sube, gana el modelo",
+    "{} could not be evaluated: {}": "No se ha podido evaluar {}: {}",
+    "{} cuts are left out: before them there was not enough to learn from.":
+        "Quedan fuera {} cortes: antes de ellos no había bastante de lo que aprender.",
+    "Connect the catalogue too, to compare with ETAS: it is the hardest reference to beat.":
+        "Conecta también el catálogo, para comparar con ETAS: es la referencia más difícil de "
+        "mejorar.",
+    "{} is a reference: something to compare a model with.":
+        "{} es una referencia: algo con lo que comparar un modelo.",
+    "Connect a Learner to know whether it improves on them.":
+        "Conecta un Learner para saber si las mejora.",
+    "<b>There are too few data to know</b> whether {} improves on the references: it takes at least "
+    "{} separate blocks of time, and some Yes in three of them.":
+        "<b>Hay pocos datos para saber</b> si {} mejora a las referencias: hacen falta al menos {} "
+        "bloques de tiempo separados, y algún Sí en tres de ellos.",
+    "{} <b>improves on all the references</b>. With the hardest one, {}, its error is {} smaller "
+    "(between {} and {}).":
+        "{} <b>mejora a todas las referencias</b>. Con la más difícil, {}, su error es un {} menor "
+        "(entre {} y {}).",
+    "{} <b>is worse than a reference</b>: {}. Better use that one.":
+        "{} <b>es peor que una referencia</b>: {}. Mejor usa esa.",
+    "<b>It cannot be told whether {} improves on the references.</b> Compared with {}, its error may "
+    "be from {} larger to {} smaller.":
+        "<b>No se puede saber si {} mejora a las referencias.</b> Comparado con {}, su error puede "
+        "ser desde un {} mayor hasta un {} menor.",
+    "It does improve on: {}.": "Sí mejora a: {}.",
+    "{} rows in {} cuts, {} with Yes": "{} filas en {} cortes, {} con Sí",
+    "{} days free before each cut": "{} días libres antes de cada corte",
+    "Intervals of {}, by blocks of time: {}": "Intervalos del {}, por bloques de tiempo: {}",
+    # -- Earthquake Forecast
+    "What is forecast": "Qué se pronostica",
+    "How far the data go": "Hasta cuándo llegan los datos",
+    "How good it has been": "Lo bueno que ha sido",
+    "Probability in the term, by method": "Probabilidad en el plazo, según cada método",
+    "Its probability on the rows of the current situation":
+        "Su probabilidad en las filas de la situación actual",
+    "Its probability in the evaluation; in grey, when an earthquake followed. At the end, now":
+        "Su probabilidad en la evaluación; en gris, cuando vino un sismo. Al final, ahora",
+    "A probability is not a prediction, and this is not a warning system. For your safety, follow "
+    "your civil protection authorities.":
+        "Una probabilidad no es una predicción, y esto no es un sistema de alerta. Para tu "
+        "seguridad, sigue a protección civil.",
+    "Connect a Model, and the output Current Situation of Seismic Features.":
+        "Conecta un modelo (Model) y la salida Current Situation de Seismic Features.",
+    "An earthquake of {}": "Un sismo de {}",
+    "Until {} (UTC)": "Hasta el {} (UTC)",
+    "Term: {} days, until {}": "Plazo: {} días, hasta el {}",
+    "From {} to {}, probability of an earthquake of {} according to {}: <b>{}</b>.":
+        "Del {} al {}, probabilidad de un sismo de {} según {}: <b>{}</b>.",
+    "The references: {}.": "Las referencias: {}.",
+    "In {} of every 100 situations like this, it expects none.":
+        "En {} de cada 100 situaciones como esta, espera que no haya ninguno.",
+    "In the evaluation, <b>it improved on all the references</b>.":
+        "En la evaluación, <b>mejoró a todas las referencias</b>.",
+    "In the evaluation, <b>a reference was better</b>.":
+        "En la evaluación, <b>una referencia fue mejor</b>.",
+    "In the evaluation, <b>it cannot be told</b> whether it improves on the references.":
+        "En la evaluación, <b>no se puede saber</b> si mejora a las referencias.",
+    "In the evaluation there were <b>too few data</b> to compare it with the references.":
+        "En la evaluación hubo <b>pocos datos</b> para compararlo con las referencias.",
+    "It is one of the references.": "Es una de las referencias.",
+    "<b>Not known</b>: it has not been evaluated.": "<b>No se sabe</b>: no se ha evaluado.",
+    "<b>Not known</b>: the evaluation is of another forecast.":
+        "<b>No se sabe</b>: la evaluación es de otro pronóstico.",
+    "In the test it never gave a value like this one: there is nothing to compare it with.":
+        "En la prueba nunca dio un valor como este: no hay con qué compararlo.",
+    "When it gave a similar value ({}), an earthquake followed in <b>{}</b> of the {} rows.":
+        "Cuando dio un valor parecido ({}), vino un sismo en el <b>{}</b> de las {} filas.",
+    "They come from only {} separate periods: take it as a hint.":
+        "Vienen de solo {} periodos separados: tómalo como una pista.",
+    "The data end on {} and this term ended on {}: this is no longer a forecast. Download the "
+    "catalogue again.":
+        "Los datos llegan hasta el {} y este plazo terminó el {}: ya no es un pronóstico. Vuelve a "
+        "descargar el catálogo.",
+    "The data end {} days ago, on {}: what came later is not taken into account. Download the "
+    "catalogue again.":
+        "Los datos terminan hace {} días, el {}: lo que vino después no se tiene en cuenta. Vuelve a "
+        "descargar el catálogo.",
+    "This model has only seen moments when there had just been an earthquake, and now is not one of "
+    "them: it will tend to give too much. Choose rows at a fixed interval in Seismic Features.":
+        "Este modelo solo ha visto momentos en los que acababa de haber un sismo, y ahora no es uno "
+        "de ellos: tenderá a dar de más. Elige filas a intervalo fijo en Seismic Features.",
+    "In the evaluation, a reference was better than this model: look at the references first.":
+        "En la evaluación, una referencia fue mejor que este modelo: mira antes las referencias.",
+    "The evaluation cannot tell whether this model improves on the references: look at them too.":
+        "La evaluación no puede decir si este modelo mejora a las referencias: míralas también.",
+    "There were too few data to know whether this model improves on the references: look at them "
+    "too.":
+        "Hubo pocos datos para saber si este modelo mejora a las referencias: míralas también.",
+    "Nobody has checked this model: connect its Learner to Forecast Evaluation, and that widget to "
+    "this one.":
+        "Nadie ha comprobado este modelo: conecta su Learner a Forecast Evaluation, y ese widget a "
+        "este.",
+    "The evaluation connected is of another forecast: other magnitude, days or zone.":
+        "La evaluación conectada es de otro pronóstico: otra magnitud, otros días u otra zona.",
 }
 # {clave: (posición de la cantidad, singular en inglés, singular en español)}
 ONE = {
@@ -446,4 +680,7 @@ ONE = {
     "{} earthquakes have no magnitude.": (
         0, "{} earthquake has no magnitude.", "{} sismo no tiene magnitud."),
     "{} repeated found.": (0, "{} repeated found.", "{} repetido."),
+    "{} cuts are left out: before them there was not enough to learn from.": (
+        0, "{} cut is left out: before it there was not enough to learn from.",
+        "Queda fuera {} corte: antes de él no había bastante de lo que aprender."),
 }

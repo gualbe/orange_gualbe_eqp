@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Gualberto Asencio Cortés
 # Part of orange_gualbe_eqp. See the LICENSE and NOTICE files for details.
-"""Lo que deben cumplir los cinco widgets: nombres, textos que caben, idioma, ajustes, informe y
+"""Lo que deben cumplir los ocho widgets: nombres, textos que caben, idioma, ajustes, informe y
 memoria."""
 from _util import catalogo, check, con_replicas, fin
 from _qt import abre, app, cierra, espera, eventos, mensajes
@@ -16,10 +16,12 @@ from AnyQt.QtCore import QEvent
 from AnyQt.QtSvg import QSvgRenderer
 from AnyQt.QtWidgets import (QAbstractButton, QCheckBox, QComboBox, QGroupBox, QLabel, QPushButton,
                              QRadioButton, QScrollArea, QStyle, QStyleOptionButton)
+from Orange.classification import LogisticRegressionLearner
 from Orange.widgets.settings import Setting
 from Orange.widgets.widget import OWWidget
 
 from orangecontrib.orange_gualbe_eqp import i18n, widgets
+from orangecontrib.orange_gualbe_eqp.core import evaluation, features
 from orangecontrib.orange_gualbe_eqp.core.catalog import to_table
 from orangecontrib.orange_gualbe_eqp.widgets import _common as c
 from orangecontrib.orange_gualbe_eqp.widgets._i18n_qt import switch_language
@@ -27,18 +29,36 @@ from orangecontrib.orange_gualbe_eqp.widgets.owcatalogexplorer import OWCatalogE
 from orangecontrib.orange_gualbe_eqp.widgets.owcatalogquality import OWCatalogQuality
 from orangecontrib.orange_gualbe_eqp.widgets.owdeclustering import OWDeclustering
 from orangecontrib.orange_gualbe_eqp.widgets.owearthquakecatalog import OWEarthquakeCatalog
+from orangecontrib.orange_gualbe_eqp.widgets.owearthquakeforecast import OWEarthquakeForecast
+from orangecontrib.orange_gualbe_eqp.widgets.owforecastevaluation import OWForecastEvaluation
+from orangecontrib.orange_gualbe_eqp.widgets.owseismicbaselines import OWSeismicBaselines
 from orangecontrib.orange_gualbe_eqp.widgets.owseismicfeatures import OWSeismicFeatures
 
 TODOS = [OWEarthquakeCatalog, OWCatalogExplorer, OWCatalogQuality, OWDeclustering,
-         OWSeismicFeatures]
+         OWSeismicFeatures, OWSeismicBaselines, OWForecastEvaluation, OWEarthquakeForecast]
 con = con_replicas(600)[0]
 con.magnitude_type[:] = "mw"
 con.magnitude_type[::3] = "mb"
 datos = to_table(con)
+pide = features.Params(3.0, 5.0, 30.0, n=30, every=7.0)
+filas, ahora = features.tables(con, pide, features.compute(con, pide))
+modelo = LogisticRegressionLearner()(filas)
+resultados = evaluation.evaluate(filas, [LogisticRegressionLearner()], con).results
 
 
 def pon(w, data):
-    (w.set_data if isinstance(w, OWEarthquakeCatalog) else w.set_catalog)(data)
+    si = data is not None
+    if isinstance(w, OWEarthquakeForecast):
+        w.set_model(modelo if si else None)
+        w.set_situation(ahora if si else None)
+        w.set_results(resultados if si else None)
+    elif isinstance(w, (OWSeismicBaselines, OWForecastEvaluation)):
+        w.set_data(filas if si else None)
+        w.set_catalog(data)
+        if isinstance(w, OWForecastEvaluation) and not w.learners:
+            w.insert_learner(0, LogisticRegressionLearner())
+    else:
+        (w.set_data if isinstance(w, OWEarthquakeCatalog) else w.set_catalog)(data)
     w.handleNewSignals()
 
 
@@ -46,7 +66,8 @@ def pon(w, data):
 aqui = os.path.dirname(widgets.__file__)
 check([w.name for w in sorted(TODOS, key=lambda w: w.priority)] == [
     "Earthquake Catalog", "Catalog Explorer", "Catalog Quality", "Declustering",
-    "Seismic Features"], "nombres y orden")
+    "Seismic Features", "Seismic Baselines", "Forecast Evaluation", "Earthquake Forecast"],
+      "nombres y orden")
 for icono in [w.icon for w in TODOS] + [widgets.ICON]:
     ruta = os.path.join(aqui, icono)
     svg = open(ruta, encoding="utf-8").read() if os.path.exists(ruta) else ""
@@ -97,7 +118,9 @@ def cortados(w):
 VARIANTES = [(OWEarthquakeCatalog, {}), (OWEarthquakeCatalog, {"zone_kind": "circle"}),
              (OWEarthquakeCatalog, {"source": "data"}), (OWCatalogExplorer, {}),
              (OWCatalogQuality, {}), (OWDeclustering, {}), (OWDeclustering, {"method": "windows"}),
-             (OWSeismicFeatures, {}), (OWSeismicFeatures, {"target_zone": "circle", "fit": "ls"})]
+             (OWSeismicFeatures, {}), (OWSeismicFeatures, {"target_zone": "circle", "fit": "ls"}),
+             (OWSeismicBaselines, {}), (OWSeismicBaselines, {"kind": "recent"}),
+             (OWForecastEvaluation, {}), (OWEarthquakeForecast, {})]
 for idioma in ("es", "en"):
     i18n.set_language(idioma, persist=False)
     for cls, ajustes in VARIANTES:
@@ -132,7 +155,10 @@ MALOS = {
     OWDeclustering: dict(method="x", window_kind=1, foreshock=900, b_value="b", dimension=None,
                          threshold=float("inf")),
     OWSeismicFeatures: dict(rows="x", every=0, mref=None, n=-3, target="M", horizon=0,
-                            target_zone=2, groups="gr", fit="?", above=99, shown=8)}
+                            target_zone=2, groups="gr", fit="?", above=99, shown=8),
+    OWSeismicBaselines: dict(kind="mago", recent_days=None, given_name=4),
+    OWForecastEvaluation: dict(cuts=0, learn="mitad", chosen=[1]),
+    OWEarthquakeForecast: {}}
 for cls, malos in MALOS.items():
     w, out = abre(cls, malos)
     pon(w, datos)

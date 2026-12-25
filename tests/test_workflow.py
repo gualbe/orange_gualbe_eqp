@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Gualberto Asencio Cortés
 # Part of orange_gualbe_eqp. See the LICENSE and NOTICE files for details.
-"""Los cinco widgets en un workflow de Orange, como en el lienzo: crear, conectar, guardar y volver
+"""Los ocho widgets en un workflow de Orange, como en el lienzo: crear, conectar, guardar y volver
 a abrir. Los tests que crean el widget a mano no ven los fallos del lienzo."""
 import io
 import sys
@@ -23,10 +23,11 @@ from orangewidget.workflow.widgetsscheme import WidgetsScheme
 
 NUESTRO = "orangecontrib.orange_gualbe_eqp"
 MODULOS = ["_fuente", "Orange.widgets.evaluate.owtestandscore",
+           "Orange.widgets.evaluate.owrocanalysis", "Orange.widgets.evaluate.owcalibrationplot",
            "Orange.widgets.model.owlogisticregression", "Orange.widgets.data.owtable"] + [
     NUESTRO + ".widgets.ow" + m for m in (
         "earthquakecatalog", "catalogexplorer", "catalogquality", "declustering",
-        "seismicfeatures")]
+        "seismicfeatures", "seismicbaselines", "forecastevaluation", "earthquakeforecast")]
 # lo que un widget de Orange redefine a propósito
 A_PROPOSITO = {"Error", "Warning", "Information", "Inputs", "Outputs", "name", "description",
                "icon", "priority", "keywords", "settingsHandler", "settings_version", "sizeHint",
@@ -69,7 +70,7 @@ def main():
     nodos = {k: SchemeNode(w) for k, w in widgets.items()}
     for n in nodos.values():
         s.add_node(n)
-    check(not errores, "el lienzo crea los cinco widgets sin errores")
+    check(not errores, "el lienzo crea los ocho widgets sin errores")
     for de, salida, a, entrada in (
             ("OWFuente", "Data", "OWEarthquakeCatalog", "Data"),
             ("OWEarthquakeCatalog", "Catalog", "OWCatalogExplorer", "Catalog"),
@@ -78,15 +79,41 @@ def main():
             ("OWCatalogQuality", "Complete Catalog", "OWSeismicFeatures", "Catalog"),
             ("OWSeismicFeatures", "Features", "OWTestAndScore", "Data"),
             ("OWLogisticRegression", "Learner", "OWTestAndScore", "Learner"),
-            ("OWDeclustering", "Mainshocks", "OWTable", "Data")):
+            ("OWDeclustering", "Mainshocks", "OWTable", "Data"),
+            ("OWSeismicFeatures", "Features", "OWLogisticRegression", "Data"),
+            ("OWSeismicFeatures", "Features", "OWSeismicBaselines", "Data"),
+            ("OWCatalogQuality", "Complete Catalog", "OWSeismicBaselines", "Catalog"),
+            ("OWSeismicBaselines", "Learner", "OWTestAndScore", "Learner"),
+            ("OWSeismicFeatures", "Features", "OWForecastEvaluation", "Data"),
+            ("OWSeismicBaselines", "Learner", "OWForecastEvaluation", "Learner"),
+            ("OWLogisticRegression", "Learner", "OWForecastEvaluation", "Learner"),
+            ("OWCatalogQuality", "Complete Catalog", "OWForecastEvaluation", "Catalog"),
+            ("OWForecastEvaluation", "Evaluation Results", "OWROCAnalysis", "Evaluation Results"),
+            ("OWForecastEvaluation", "Evaluation Results", "OWCalibrationPlot",
+             "Evaluation Results"),
+            ("OWLogisticRegression", "Model", "OWEarthquakeForecast", "Model"),
+            ("OWSeismicFeatures", "Current Situation", "OWEarthquakeForecast",
+             "Current Situation"),
+            ("OWForecastEvaluation", "Evaluation Results", "OWEarthquakeForecast",
+             "Evaluation Results")):
         s.add_link(SchemeLink(nodos[de], nodos[de].output_channel(salida),
                               nodos[a], nodos[a].input_channel(entrada)))
     check(hasta(lambda: el(s, "OWSeismicFeatures").found is not None), "llega hasta Seismic Features")
     check(hasta(lambda: el(s, "OWDeclustering").found is not None), "y hasta Declustering")
     prueba = el(s, "OWTestAndScore")
-    check(hasta(lambda: prueba.data is not None and len(prueba.learners) == 1
+    check(hasta(lambda: prueba.data is not None and len(prueba.learners) == 2
                 and prueba.data.domain.has_discrete_class), "Test and Score admite la tabla")
     check(hasta(lambda: el(s, "OWCatalogExplorer").catalog is not None), "y el explorador, el catálogo")
+
+    check(hasta(lambda: el(s, "OWForecastEvaluation").found is not None
+                and len(el(s, "OWForecastEvaluation").found.e.methods) == 5), "se evalúa con sus referencias")
+    check(hasta(lambda: el(s, "OWEarthquakeForecast").found is not None
+                and len(el(s, "OWEarthquakeForecast").found.references) >= 4),
+          "y el pronóstico sale junto a ellas")
+    roc, calibra = el(s, "OWROCAnalysis"), el(s, "OWCalibrationPlot")
+    check(hasta(lambda: roc.results is not None and calibra.results is not None)
+          and len(roc.classifier_names) == 5 and not roc.Error.active and not calibra.Error.active,
+          "ROC Analysis y Calibration Plot de Orange admiten los resultados")
 
     el(s, "OWSeismicFeatures").horizon = 45.0
     archivo = io.BytesIO()

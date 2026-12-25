@@ -23,6 +23,7 @@ Referencias
         453-468: inferencia con bloques y pocos grupos.
     Hall (1992), J. R. Stat. Soc. B 54, 221-228: intervalos de una media con datos asimétricos.
 """
+import copy
 import math
 
 import numpy as np
@@ -330,11 +331,9 @@ def evaluate(data, learners=(), catalog=None, count=5, first=.5, resamples=600, 
 
 def _train(learner, rows, should_stop):
     if isinstance(learner, BaselineLearner):
+        # el mismo objeto puede estar en otro widget, que se para por su cuenta
+        learner = copy.copy(learner)
         learner.should_stop = should_stop
-        try:
-            return learner(rows)
-        finally:
-            learner.should_stop = None
     return learner(rows)
 
 

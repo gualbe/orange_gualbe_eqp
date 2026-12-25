@@ -14,7 +14,7 @@ RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "orangecon
                     "orange_gualbe_eqp")
 LLAMADAS = {"tr", "say", "LocalizedMessage", "LocalizedError", "CatalogError", "ServiceError"}
 NO_SE_TRADUCEN = {"USGS", "Selected", " UTC", "0 km", "700 km",
-                  "<b>M %s</b>", "p &lt; 0.001", "p = %.3f", "Single", "Mainshock", "Foreshock",
+                  "<b>M %s</b>", "M ≥ %s", "p &lt; 0.001", "p = %.3f", "Single", "Mainshock", "Foreshock",
                   "Aftershock", "Days since target", "Events 7 d", "Events 30 d", "Events 90 d",
                   "Events 365 d", "Last magnitude", "Max magnitude 30 d", "Mean depth",
                   "Mean magnitude", "Spread", "log dE1/2", "sigma b"}

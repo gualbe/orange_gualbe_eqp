@@ -25,7 +25,7 @@ import numpy as np
 from Orange.base import Learner, Model
 from Orange.data import TimeVariable
 
-from ..i18n import LocalizedError
+from ..i18n import LocalizedError, LocalizedMessage
 from . import etas
 from .catalog import DAY, TIME
 from .completeness import b_from_mean, bins
@@ -156,14 +156,16 @@ class BaselineModel(Model):
         raise NotImplementedError
 
     def describe(self):
-        """Lo que ha aprendido: pares (texto en inglés, valor, error típico o None)."""
+        """Lo que ha aprendido: ``(LocalizedMessage, valor, error típico o None)``."""
         return ()
 
 
 class ConstantModel(BaselineModel):
-    def __init__(self, p, facts=()):
+    """``by_rate``: sale de la tasa de sismos por día, y no de las filas."""
+
+    def __init__(self, p, facts=(), by_rate=False):
         super().__init__()
-        self.p, self.facts = float(p), tuple(facts)
+        self.p, self.facts, self.by_rate = float(p), tuple(facts), by_rate
 
     def chance(self, data):
         return np.full(len(data), self.p)
@@ -200,9 +202,9 @@ class PoissonLearner(BaselineLearner):
         rate = len(t) / sum(z - a for a, z in spans)
         above = rate * 10 ** (-b * max(task.target - task.mref, 0))
         return ConstantModel(-math.expm1(-above * task.horizon), (
-            ("Earthquakes per year, from the reference magnitude", rate * 365.25, None),
-            ("Earthquakes per year, from the target magnitude", above * 365.25, None),
-            ("b-value", b, None)))
+            (LocalizedMessage("Earthquakes per year, from the reference magnitude"), rate * 365.25, None),
+            (LocalizedMessage("Earthquakes per year, from the target magnitude"), above * 365.25, None),
+            (LocalizedMessage("b-value"), b, None)), by_rate=True)
 
 
 class RecentLearner(BaselineLearner):
@@ -261,7 +263,7 @@ class RecentModel(BaselineModel):
         return 1 / (1 + np.exp(-(self.a + self.k * self.recent(data))))
 
     def describe(self):
-        return ("Change of the log odds per unit of magnitude", self.k, None),
+        return (LocalizedMessage("Change of the log odds per unit of magnitude"), self.k, None),
 
 
 def logistic(x, y):
@@ -333,13 +335,13 @@ class EtasModel(BaselineModel):
     def describe(self):
         f, e = self.fitted, self.fitted.errors
         if not f.clustered:
-            return ("μ: earthquakes per day", f.mu, None), \
-                ("Aftershocks: none can be told apart from chance", None, None)
-        return (("μ: background earthquakes per day", f.mu, e.get("mu")),
-                ("Direct aftershocks of an average earthquake", f.branching, e.get("branching")),
-                ("α: how much more large ones have", f.alpha, e.get("alpha")),
-                ("c (days)", f.c, e.get("c")), ("p: how fast they fade", f.p, e.get("p")),
-                ("b-value", f.b, None))
+            return (LocalizedMessage("μ: earthquakes per day"), f.mu, None), \
+                (LocalizedMessage("Aftershocks: none can be told apart from chance"), None, None)
+        return ((LocalizedMessage("μ: background earthquakes per day"), f.mu, e.get("mu")),
+                (LocalizedMessage("Direct aftershocks of an average earthquake"), f.branching, e.get("branching")),
+                (LocalizedMessage("α: how much more large ones have"), f.alpha, e.get("alpha")),
+                (LocalizedMessage("c (days)"), f.c, e.get("c")), (LocalizedMessage("p: how fast they fade"), f.p, e.get("p")),
+                (LocalizedMessage("b-value"), f.b, None))
 
 
 KINDS = {"poisson": PoissonLearner, "recent": RecentLearner, "etas": EtasLearner}

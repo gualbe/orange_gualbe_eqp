@@ -387,4 +387,18 @@ def tables(cat, p, r, name=None):
         table.name = "%s: %s" % (label, name) if name else label
         table.attributes = {KEY: attributes(cat), FEATURES_KEY: copy.deepcopy(recipe)}
         out.append(table)
+    out[1].attributes[FEATURES_KEY]["reference"] = _reference(cat, out[0])
     return tuple(out)
+
+
+def _reference(cat, data):
+    """Con qué comparar cualquier pronóstico de la situación actual, aunque no se conecte nada más."""
+    from .baselines import FrequencyLearner, PoissonLearner
+    out = {}
+    if len(data):
+        for learner in (FrequencyLearner(), PoissonLearner(cat)):
+            try:
+                out[learner.name] = float(learner(data).p)
+            except LocalizedError:
+                pass
+    return out
