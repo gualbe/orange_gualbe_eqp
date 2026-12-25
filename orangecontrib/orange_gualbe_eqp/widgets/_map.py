@@ -376,6 +376,16 @@ class MapView(Plot):
         west, east = boxes[0][2], boxes[-1][3] + (360 if len(boxes) > 1 else 0)
         self.look(west, east, boxes[0][0], boxes[0][1])
 
+    def sees(self, zone):
+        """Si la zona entera está a la vista."""
+        if zone.kind == "world":
+            return True
+        (x0, x1), (y0, y1) = self.view.viewRange()
+        boxes = zone.boxes()
+        west, east = boxes[0][2], boxes[-1][3] + (360 if len(boxes) > 1 else 0)
+        return y0 <= boxes[0][0] and boxes[0][1] <= y1 and any(
+            x0 <= west + turn and east + turn <= x1 for turn in (-360, 0, 360))
+
     # -- zona
 
     def show_zone(self, zone):

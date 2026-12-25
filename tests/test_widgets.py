@@ -133,6 +133,19 @@ w.zone_kind = "circle"
 w._zone_kind_changed()
 w._drawn(QPointF(10, 40), QPointF(11, 40), True, NADA)
 check((w.center_lat, w.center_lon) == (40, 10) and 84 <= w.radius <= 86, "círculo dibujado en el mapa")
+for clave, valor in (("center_lat", 38.3), ("center_lon", 142.4), ("radius", 400)):
+    w.zone_spins[clave].setValue(valor)
+check(w.map.sees(w.zone()), "una zona escrita lejos de lo que se ve lleva el mapa a ella")
+antes = w.map.view.viewRange()
+w.zone_spins["radius"].setValue(390)
+check(w.map.view.viewRange() == antes, "y si ya está a la vista, el mapa no se mueve")
+w._zone_kind_changed()
+w.zone_kind = "rectangle"
+w._zone_kind_changed()
+w._set_zone(fdsn.Zone("rectangle", -20, -10, 170, -175))
+w.zone_spins["north"].setValue(-30)                 # imposible: sin zona, no hay adónde ir
+check(w.zone() is None and w.map.sees(fdsn.Zone("rectangle", -20, -10, 170, -175)),
+      "una zona imposible no lo mueve")
 w._clear_cache()
 check(fdsn.cache_size(CACHE) == 0, "se puede borrar lo descargado")
 cierra(w)

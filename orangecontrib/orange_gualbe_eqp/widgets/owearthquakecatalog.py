@@ -218,7 +218,7 @@ class OWEarthquakeCatalog(EqpWidget):
             g.setContentsMargins(0, 0, 0, 0)
             for i, (label, attr, low, high) in enumerate(rows):
                 spin = self._spin(attr, low, high, 10 if attr == "radius" else .5,
-                                  0 if attr == "radius" else 2, self._zone_changed)
+                                  0 if attr == "radius" else 2, self._zone_typed)
                 self.zone_spins[attr] = spin
                 name = QLabel()
                 self.bind(name.setText, label)
@@ -385,6 +385,11 @@ class OWEarthquakeCatalog(EqpWidget):
 
     def _zone_kind_changed(self):
         self._zone_changed(look=True)
+
+    def _zone_typed(self):
+        """Escrita con números: si queda fuera de la vista, el mapa va a ella."""
+        zone = self.zone()
+        self._zone_changed(look=zone is not None and not self.map.sees(zone))
 
     def _zone_changed(self, look=False):
         index = [k for k, _ in ZONES].index(self.zone_kind)
