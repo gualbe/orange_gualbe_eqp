@@ -113,7 +113,7 @@ def tres(m):
             "Cambia de método: «Bondad del ajuste» y «Estabilidad de b». Compara.",
             "Vuelve al primero y abre la pestaña «En el tiempo».")
     m.figura("e3_ley", "La ley de Gutenberg-Richter en Hualien y, debajo, cómo cambia b según el corte.",
-             recorte=("law", "stability", "verdict"), ancho=11.5)
+             recorte=("law", "stability", "verdict"), margen=(16, 36), ancho=11.5)
     m.tabla(["Método", "Mc", "Sismos que quedan", "b"], [
         ["Curvatura máxima + 0,2", "[[e3_mc]]", "[[e3_quedan]] de [[e3_n]]", "[[e3_b]] ± [[e3_sb]]"],
         ["Bondad del ajuste", "[[e3_gft]]", "[[e3_gft_n]]", "[[e3_gft_b]]"],
@@ -184,7 +184,7 @@ def cinco(m):
             "Cambia a «Vecino más próximo» y mira los dos gráficos nuevos.",
             "Conecta *Catalog with Clusters* a un **Data Table** y ordena por «Cluster Size».")
     m.figura("e5_nn", "El vecino más próximo. En el gráfico de arriba a la derecha hay dos jorobas: réplicas "
-             "(naranja) y fondo (azul).", recorte=("totals", "histogram", "plane", "map"), margen=4)
+             "(naranja) y fondo (azul).", recorte=("totals", "histogram", "plane", "map"), margen=(4, 36))
     m.tabla(["", "Gardner-Knopoff", "Vecino más próximo"], [
         ["Independientes", "[[e5_gk_ind]] ([[e5_gk_parte]])", "[[e5_nn_ind]] ([[e5_nn_parte]])"],
         ["Réplicas", "[[e5_gk_replicas]]", "[[e5_nn_replicas]]"],
@@ -254,7 +254,7 @@ def siete(m):
             "Compara el AUC del bosque en los dos sitios.")
     m.figura("e7_azar", "Al azar, en Test and Score: el bosque parece un oráculo.", ancho=13)
     m.figura("e7_futuro", "Los mismos modelos y los mismos datos, probados con el futuro.",
-             recorte=("verdict", "scores"), margen=6)
+             recorte=("verdict", "scores"), margen=6, ancho=14)
     m.tabla(["AUC", "Al azar", "Con el futuro"], [
         ["Bosque aleatorio", "**[[e7_azar_rf]]**", "**[[e7_rf]]**"],
         ["Regresión logística", "[[e7_azar_lr]]", "[[e7_lr]]"],
@@ -268,6 +268,10 @@ def siete(m):
         "bosque es que no se puede saber si mejora a las referencias."])
     m.recuadro("consejo", "Si lees un artículo con un AUC de 0,95 en terremotos, busca cómo se hizo la "
                "partición. Si dice “validación cruzada” o “70 % al azar”, ya sabes.")
+    m.recuadro("consejo", "A la regresión logística le conviene que los indicadores estén en la misma escala. Conéctale "
+               "un **Preprocess** con *Impute Missing Values* y *Normalize Features*; los dos, porque entonces "
+               "deja de rellenar los huecos por su cuenta. Aquí su AUC sube a [[e7_lrn]], pero no mejora a las "
+               "referencias, ni aquí ni en los ejercicios 9 y 10.")
     m.recuadro("reto", "Pon las filas cada 7 días, que es como se usaría, y repite. ¿Qué pasa con el bosque?")
     m.recuadro("solucion", "Al azar sube a [[e7_azar7_rf]]; con el futuro baja a [[e7_7_rf]], **como tirar una "
                "moneda**, y el veredicto es «No, es peor»: las cuatro referencias le ganan. También ETAS se "
@@ -362,7 +366,7 @@ def diez(m):
             "*Evaluation Results*.")
     m.figura("e10_calidad", "El catálogo de Japón: b = [[e10_b]] desde M [[e10_mc]]. El último punto, de "
              "magnitud 9,1, es el terremoto de Tohoku, de 2011.", recorte=("law", "stability", "verdict"),
-             ancho=11)
+             margen=(16, 36), ancho=11)
     m.p("El 25 de diciembre de 2026 salieron [[e10_n]] sismos, de los que quedan [[e10_quedan]], y "
         "[[e10_filas]] filas, el [[e10_si]] con Sí.")
     m.h3("Primero, la evaluación")

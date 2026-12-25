@@ -43,7 +43,7 @@ def lectura(m):
         "aparte, con la diferencia en las mismas filas, y es la que da el veredicto.")
     m.h2("7.4. El diagrama de Molchan")
     m.figura("e10_evaluacion", "Diagrama de Molchan (izquierda) y error ahorrado (derecha) del ejercicio 10.",
-             recorte=("molchan", "saved", "legend"), margen=4, ancho=11)
+             recorte=("molchan", "saved", "legend"), margen=(4, 36), ancho=11)
     m.p("Imagina que avisas cuando la probabilidad pasa de un umbral. Al bajarlo, avisas más tiempo (hacia la "
         "derecha) y se te escapan menos sismos (hacia abajo).")
     m.lista("La **diagonal** es avisar al azar: con el 30 % del tiempo se te escapa el 70 % de los sismos.",
@@ -199,10 +199,13 @@ def apendices(m):
         m.codigo(f.read())
     m.p("Escribe esto:", junto=True)
     m.codigo("[[e11_salida]]")
-    m.p("*worse* quiere decir que la regresión logística es peor que alguna referencia. Es la misma conclusión que "
-        "en los ejercicios. Cada módulo cita sus referencias en la cabecera.")
+    m.p("*unknown* quiere decir que no se sabe si la regresión logística mejora a las referencias. Su Brier es "
+        "bastante mayor, pero la mayor parte de lo que falla de más viene de uno solo de los cinco periodos de "
+        "prueba, y con eso no se puede asegurar que sea peor.")
+    m.p("Sin `Normalize`, que pone los indicadores en la misma escala, la regresión logística se para antes de "
+        "acabar y su resultado depende de dónde se pare. `Impute` rellena los huecos.")
     m.recuadro("nota", "El motor es del propio add-on y puede cambiar de una versión a otra. Si tu trabajo depende "
-               "de él, anota la versión que usaste.")
+               "de él, anota la versión que usaste. Cada módulo cita sus referencias en la cabecera.")
 
     m.h1("Apéndice B. Glosario")
     m.tabla(["Término", "Significado"], [

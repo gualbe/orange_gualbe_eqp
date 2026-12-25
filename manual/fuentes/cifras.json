@@ -90,6 +90,7 @@
 "e7_azar_rf": "0,95",
 "e7_etas": "0,71",
 "e7_lr": "0,67",
+"e7_lrn": "0,71",
 "e7_rec": "0,66",
 "e7_rf": "0,62",
 "e8_al_año": "26,2",
@@ -174,5 +175,5 @@
 "e10_si": "19 %",
 "e10_usual_auc": "0,50",
 "e10_usual_brier": "0,182",
-"e11_salida": "2528 filas y 6 sin respuesta todavía\nUsual frequency Brier 0.091 \nPoisson Brier 0.090 \nRecent activity Brier 0.091 \nETAS Brier 0.089 \nlogistic regression Brier 0.093 worse\n10 % [('Usual frequency', 0.08), ('Poisson', 0.1), ('Recent activity', 0.08), ('ETAS', 0.1)]"
+"e11_salida": "2528 filas y 6 sin respuesta todavía\nUsual frequency Brier 0.091 \nPoisson Brier 0.090 \nRecent activity Brier 0.091 \nETAS Brier 0.089 \nlogistic regression Brier 0.144 unknown\n5 % [('Usual frequency', 0.08), ('Poisson', 0.1), ('Recent activity', 0.08), ('ETAS', 0.1)]"
 }

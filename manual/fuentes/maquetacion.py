@@ -30,7 +30,10 @@ TOKEN = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|«(?:[^«»]|«[^»]*»)+�
 
 
 def compone(capturas, name, ancho, recorte=None, marcas=(), margen=16):
-    """La captura ``name``, recortada y con sus marcas. ``ancho``, en cm, fija el cuerpo de los números."""
+    """La captura ``name``, recortada y con sus marcas. ``ancho``, en cm, fija el cuerpo de los números.
+
+    ``margen`` puede ser (alrededor, arriba): el título de un gráfico está fuera de él, justo encima.
+    """
     im = Image.open(os.path.join(capturas, name + ".png")).convert("RGB")
     sitio = os.path.join(capturas, name + ".json")
     sitio = json.load(open(sitio, encoding="utf-8")) if os.path.exists(sitio) else {}
@@ -38,7 +41,8 @@ def compone(capturas, name, ancho, recorte=None, marcas=(), margen=16):
     x0 = y0 = 0
     if recorte:
         r = [donde(k) for k in recorte]
-        x0, y0 = max(min(q[0] for q in r) - margen, 0), max(min(q[1] for q in r) - margen, 0)
+        margen, arriba = margen if isinstance(margen, tuple) else (margen, margen)
+        x0, y0 = max(min(q[0] for q in r) - margen, 0), max(min(q[1] for q in r) - arriba, 0)
         im = im.crop((x0, y0, min(max(q[0] + q[2] for q in r) + margen, im.width),
                       min(max(q[1] + q[3] for q in r) + margen, im.height)))
     draw, k = ImageDraw.Draw(im), im.width / ancho       # píxeles por centímetro
@@ -331,7 +335,9 @@ class Manual:
         tope = int(ancho / 2.54 * 260)          # 260 ppp bastan para imprimir
         if im.width > tope:
             im = im.resize((tope, round(im.height * tope / im.width)), Image.LANCZOS)
-        im.quantize(256, dither=Image.Dither.NONE).save(path, optimize=True)
+        # MEDIANCUT deja en gris las líneas finas de color; MAXCOVERAGE solo, sin kmeans, tiñe los grises
+        im = im.quantize(256, Image.Quantize.MAXCOVERAGE, 3, dither=Image.Dither.NONE)
+        im.save(path, optimize=True)
         p = self.doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.keep_with_next, p.paragraph_format.space_after = True, Pt(2)

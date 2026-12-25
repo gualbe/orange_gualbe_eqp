@@ -186,7 +186,7 @@ def ideas(m):
         "regular: por cada M 6 hay unos diez M 5 y unos cien M 4. En fórmula, log₁₀ N(≥M) = a − b·M.",
         junto=True)
     m.figura("e3_ley", "Los sismos de Hualien. Cada punto es el número de sismos de esa magnitud o mayores. "
-             "Desde M [[e3_mc]] siguen una recta: su pendiente es b.", recorte=("law",), margen=30, ancho=14.5)
+             "Desde M [[e3_mc]] siguen una recta: su pendiente es b.", recorte=("law",), margen=(30, 36), ancho=14.5)
     m.lista("**b** es la pendiente. Casi siempre está cerca de 1. Con b mayor hay más sismos pequeños por "
             "cada grande; con b menor, menos.",
             "**a** depende de la actividad de la zona y de los años que abarque el catálogo.",

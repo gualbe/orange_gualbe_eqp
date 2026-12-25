@@ -26,10 +26,16 @@
 <nav class="crumbs" aria-label="Dónde estás"><a href="../index.html">Inicio</a> › <span>Apéndice A. Uso desde Python</span></nav>
 <article><header><h1>Apéndice A. Uso desde Python</h1></header>
 <p>Los widgets usan un motor sin ventanas, en <code>orangecontrib.orange_gualbe_eqp.core</code>, que puedes llamar desde <strong>Python Script</strong> o desde un cuaderno, con el Python de Orange. Este programa hace el camino entero con <code>hualien.csv</code>:</p>
-<pre><code>from Orange.classification import LogisticRegressionLearner
+<pre><code>import warnings
 
-from orangecontrib.orange_gualbe_eqp.core import catalog, completeness, evaluation, features
-from orangecontrib.orange_gualbe_eqp.core import forecast, imports
+from Orange.classification import LogisticRegressionLearner
+from Orange.preprocess import Impute, Normalize
+
+from orangecontrib.orange_gualbe_eqp.core import catalog, completeness, features
+from orangecontrib.orange_gualbe_eqp.core import evaluation, forecast, imports
+
+# Orange llama a scikit-learn a la antigua: funciona, pero avisa
+warnings.simplefilter(&quot;ignore&quot;, FutureWarning)
 
 # 1. Leer un fichero y convertirlo en catálogo (lo mismo que «Mis datos»)
 cat, avisos = catalog.from_table(imports.read(&quot;hualien.csv&quot;))
@@ -45,7 +51,7 @@ tabla, ahora = features.tables(completo, p, features.compute(completo, p))[:2]
 print(len(tabla), &quot;filas y&quot;, len(ahora), &quot;sin respuesta todavía&quot;)
 
 # 4. Evaluar un modelo frente a las referencias, con ETAS entre ellas
-aprende = LogisticRegressionLearner()
+aprende = LogisticRegressionLearner(preprocessors=[Impute(), Normalize()], max_iter=1000)
 e = evaluation.evaluate(tabla, [aprende], completo)
 for m in e.methods:
     print(m.name, &quot;Brier %.3f&quot; % m.values[&quot;brier&quot;][0], m.verdict() if m.against else &quot;&quot;)
@@ -59,10 +65,11 @@ Usual frequency Brier 0.091
 Poisson Brier 0.090 
 Recent activity Brier 0.091 
 ETAS Brier 0.089 
-logistic regression Brier 0.093 worse
-10 % [(&#x27;Usual frequency&#x27;, 0.08), (&#x27;Poisson&#x27;, 0.1), (&#x27;Recent activity&#x27;, 0.08), (&#x27;ETAS&#x27;, 0.1)]</code></pre>
-<p><em>worse</em> quiere decir que la regresión logística es peor que alguna referencia. Es la misma conclusión que en los ejercicios. Cada módulo cita sus referencias en la cabecera.</p>
-<div class="caja azul"><p class="rotulo">Nota</p><p>El motor es del propio add-on y puede cambiar de una versión a otra. Si tu trabajo depende de él, anota la versión que usaste.</p></div>
+logistic regression Brier 0.144 unknown
+5 % [(&#x27;Usual frequency&#x27;, 0.08), (&#x27;Poisson&#x27;, 0.1), (&#x27;Recent activity&#x27;, 0.08), (&#x27;ETAS&#x27;, 0.1)]</code></pre>
+<p><em>unknown</em> quiere decir que no se sabe si la regresión logística mejora a las referencias. Su Brier es bastante mayor, pero la mayor parte de lo que falla de más viene de uno solo de los cinco periodos de prueba, y con eso no se puede asegurar que sea peor.</p>
+<p>Sin <code>Normalize</code>, que pone los indicadores en la misma escala, la regresión logística se para antes de acabar y su resultado depende de dónde se pare. <code>Impute</code> rellena los huecos.</p>
+<div class="caja azul"><p class="rotulo">Nota</p><p>El motor es del propio add-on y puede cambiar de una versión a otra. Si tu trabajo depende de él, anota la versión que usaste. Cada módulo cita sus referencias en la cabecera.</p></div>
 </article>
 <nav class="pn" aria-label="Anterior y siguiente"><a class="prev" rel="prev" href="../9-mensajes-y-problemas-frecuentes/index.html"><small>Anterior</small>9. Mensajes y problemas frecuentes</a><a class="next" rel="next" href="../apendice-b-glosario/index.html"><small>Siguiente</small>Apéndice B. Glosario</a></nav>
 <footer class="pie">

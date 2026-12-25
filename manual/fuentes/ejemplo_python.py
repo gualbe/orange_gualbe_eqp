@@ -1,7 +1,13 @@
-from Orange.classification import LogisticRegressionLearner
+import warnings
 
-from orangecontrib.orange_gualbe_eqp.core import catalog, completeness, evaluation, features
-from orangecontrib.orange_gualbe_eqp.core import forecast, imports
+from Orange.classification import LogisticRegressionLearner
+from Orange.preprocess import Impute, Normalize
+
+from orangecontrib.orange_gualbe_eqp.core import catalog, completeness, features
+from orangecontrib.orange_gualbe_eqp.core import evaluation, forecast, imports
+
+# Orange llama a scikit-learn a la antigua: funciona, pero avisa
+warnings.simplefilter("ignore", FutureWarning)
 
 # 1. Leer un fichero y convertirlo en catálogo (lo mismo que «Mis datos»)
 cat, avisos = catalog.from_table(imports.read("hualien.csv"))
@@ -17,7 +23,7 @@ tabla, ahora = features.tables(completo, p, features.compute(completo, p))[:2]
 print(len(tabla), "filas y", len(ahora), "sin respuesta todavía")
 
 # 4. Evaluar un modelo frente a las referencias, con ETAS entre ellas
-aprende = LogisticRegressionLearner()
+aprende = LogisticRegressionLearner(preprocessors=[Impute(), Normalize()], max_iter=1000)
 e = evaluation.evaluate(tabla, [aprende], completo)
 for m in e.methods:
     print(m.name, "Brier %.3f" % m.values["brier"][0], m.verdict() if m.against else "")

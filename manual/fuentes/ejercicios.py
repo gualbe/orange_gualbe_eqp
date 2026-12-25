@@ -140,6 +140,20 @@ def bosque_y_logistica(f):
     return rf
 
 
+def normalizada(f):
+    """(AUC, Brier, veredicto) de la regresión logística con un Preprocess que imputa y normaliza."""
+    p = f.pon("pre", "Pre")
+    p.set_model(p.load({"preprocessors": [("orange.preprocess.impute", {}), ("orange.preprocess.scale", {})]}))
+    p.apply()
+    f.pon("lrn", "LR")
+    f.une(("pre", "Preprocessor", "lrn", "Preprocessor"))
+    m = medidas(evalua(f, "en", ("lrn",)))["Logistic Regression"]
+    for k in ("en", "lrn", "pre"):
+        f.esquema.remove_node(f.nodos.pop(k))
+    assert m[2] != "Sí, mejora", "el consejo del ejercicio 7 dice que no mejora"
+    return m
+
+
 def al_azar(ts):
     """{modelo: AUC} de Test and Score, que no enseña su estado."""
     ts.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
@@ -382,6 +396,7 @@ def siete():
     apunta(e7_azar_rf=num(azar["Random Forest"], 2), e7_azar_lr=num(azar["Logistic Regression"], 2),
            e7_rf=num(m["Random Forest"][0], 2), e7_lr=num(m["Logistic Regression"][0], 2),
            e7_etas=num(m["ETAS"][0], 2), e7_rec=num(m[reciente(m)][0], 2))
+    apunta(e7_lrn=num(normalizada(f)[0], 2))
     prepara(s, cada=7)
     listo(e)
     azar = al_azar(ts)
@@ -439,6 +454,7 @@ def nueve():
                  ("rec", reciente(m))):
         apunta(**{"e9_%s_auc" % k: num(m[x][0], 2), "e9_%s_brier" % k: num(m[x][1], 3)})
     apunta(e9_rf_v=m["Random Forest"][2], e9_lr_v=m["Logistic Regression"][2])
+    normalizada(f)
     # la tentación: cambiar ajustes hasta que algo salga bien
     vistos = [m[x][2] for x in ("Random Forest", "Logistic Regression")]
     for i, (objetivo, dias, mref) in enumerate((
@@ -495,6 +511,7 @@ def diez():
     apunta(**{"e10_%s_%s" % (corto(k).replace("logistic regression", "lr"), c): v
               for k, (a, b_, _) in m.items() for c, v in (("auc", num(a, 2)), ("brier", num(b_, 3)))})
     foto(e, "e10_evaluacion")
+    normalizada(f)
     for k, origen in (("p", "lr"), ("p2", "b")):
         w = f.pon(k, "For")
         w.clock = lambda: AHORA
@@ -520,7 +537,7 @@ def once():
     r = subprocess.run([sys.executable, os.path.join(aqui, "ejemplo_python.py")], text=True,
                        cwd=os.path.dirname(HUALIEN), capture_output=True, check=False,
                        env=dict(os.environ, PYTHONPATH=RAIZ, QT_QPA_PLATFORM="offscreen"))
-    assert not r.returncode, r.stderr
+    assert not r.returncode and not r.stderr, r.stderr       # el manual no habla de avisos
     apunta(e11_salida=r.stdout.strip())
 
 

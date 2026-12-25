@@ -58,7 +58,7 @@ DATA = "Data"
 NUESTRO = "orangecontrib.orange_gualbe_eqp.widgets.ow"
 MODULOS = {
     "File": "data.owfile", "Table": "data.owtable", "TS": "evaluate.owtestandscore",
-    "RF": "model.owrandomforest", "LR": "model.owlogisticregression",
+    "Pre": "data.owpreprocess", "RF": "model.owrandomforest", "LR": "model.owlogisticregression",
     "Cat": "earthquakecatalog", "Exp": "catalogexplorer", "Qua": "catalogquality",
     "Dec": "declustering", "Fea": "seismicfeatures", "Bas": "seismicbaselines",
     "Eva": "forecastevaluation", "For": "earthquakeforecast"}
