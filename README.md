@@ -7,7 +7,7 @@
 ## English
 
 Add-on for [Orange Data Mining](https://orangedatamining.com/) that goes **from a seismic catalogue to
-a table to learn from**, checking on the way everything that usually goes wrong. Five widgets, in the
+a forecast that is always compared with what seismology already knows**. Eight widgets, in the
 **Earthquake Prediction** category, with their interface and help in English and Spanish.
 
 > Nobody can predict the place, date and magnitude of an earthquake. What can be estimated is the
@@ -21,6 +21,9 @@ a table to learn from**, checking on the way everything that usually goes wrong.
 | **Catalog Quality** | Duplicates, events that are not earthquakes, mixed magnitude types, magnitude of completeness by three methods, and b-value with its uncertainty. |
 | **Declustering** | Nearest neighbour (Zaliapin and Ben-Zion) with automatic threshold, and Gardner-Knopoff windows. Poisson test of what is left, and a variant that decides only with the past. |
 | **Seismic Features** | 27 seismicity indicators per earthquake or per interval, none of which looks at the future, and the class: will there be an M ≥ X in the next N days? |
+| **Seismic Baselines** | The references as Orange models: Poisson with Gutenberg-Richter, recent activity and temporal ETAS. |
+| **Forecast Evaluation** | Learns from the past and tests with the future, in several cuts. AUC, average precision, Brier, R, probability gain and Molchan diagram, with uncertainty by blocks of time, and a plain-language verdict: it improves on all the references, or it does not, or it cannot be told. |
+| **Earthquake Forecast** | The probability for the term that begins now, next to that of the references, to what happened other times and to how old the data are. |
 
 In Orange: **Options → Add-ons… → Add more…**, type `orange_gualbe_eqp`, and restart Orange. Or with
 `pip`, in the same Python environment as Orange: `pip install orange_gualbe_eqp`. It needs nothing but
@@ -28,8 +31,8 @@ Orange. To start, open **Help → Example Workflows** and look for “Earthquake
 
 ## Español
 
-Add-on para [Orange Data Mining](https://orangedatamining.com/) que lleva **de un catálogo sísmico a una
-tabla de la que aprender**, revisando por el camino todo lo que suele salir mal. Cinco widgets, en la
+Add-on para [Orange Data Mining](https://orangedatamining.com/) que lleva **de un catálogo sísmico a un
+pronóstico que se compara siempre con lo que la sismología ya sabe**. Ocho widgets, en la
 categoría **Earthquake Prediction**, con la interfaz y la ayuda en inglés y en español.
 
 > Nadie sabe predecir el lugar, la fecha y la magnitud de un terremoto. Lo que se puede estimar es la
@@ -58,14 +61,22 @@ No necesita nada más que Orange.
 | **Catalog Quality** | Repetidos, sucesos que no son terremotos, tipos de magnitud mezclados, magnitud de completitud por tres métodos y valor b con su incertidumbre. |
 | **Declustering** | Vecino más próximo (Zaliapin y Ben-Zion) con umbral automático, y ventanas de Gardner-Knopoff. Prueba de Poisson de lo que queda, y una variante que decide solo con el pasado. |
 | **Seismic Features** | 27 indicadores por sismo o por intervalo, ninguno de los cuales mira al futuro, y la clase: ¿habrá un M ≥ X en los próximos N días? |
+| **Seismic Baselines** | Las referencias como modelos de Orange: Poisson con Gutenberg-Richter, actividad reciente y ETAS temporal. |
+| **Forecast Evaluation** | Aprende del pasado y prueba con el futuro, en varios cortes. AUC, precisión media, Brier, R, ganancia de probabilidad y diagrama de Molchan, con la incertidumbre por bloques de tiempo y un veredicto en lenguaje llano: mejora a todas las referencias, no las mejora o no se puede saber. |
+| **Earthquake Forecast** | La probabilidad del plazo que empieza ahora, junto a la de las referencias, a lo que pasó otras veces y a la antigüedad de los datos. |
 
-### Workflow de ejemplo
+### Workflows de ejemplo
 
-En Orange, menú **Help → Example Workflows**: su título empieza por «Earthquake Prediction». Lleva los
+En Orange, menú **Help → Example Workflows**: sus títulos empiezan por «Earthquake Prediction». Usan los
 sismos de Hualien (Taiwán) de 1973 a 2024.
 
-Se describe en `assets/generar_ejemplos.py`, que lo monta con los widgets reales
-y lo guarda en `orangecontrib/orange_gualbe_eqp/tutorials/`:
+1. **Del catálogo a la tabla**: verlo, revisarlo, separar las réplicas y preparar los indicadores.
+2. **Por qué engaña la prueba al azar**: el mismo modelo pasa de un AUC de 0,95 a 0,62 al probarlo con el
+   futuro, y ETAS llega a 0,71.
+3. **Un pronóstico, y cuánto vale**: comparar un modelo con las referencias y quedarse con lo mejor.
+
+Se describen en `assets/generar_ejemplos.py`, que los monta con los widgets reales
+y los guarda en `orangecontrib/orange_gualbe_eqp/tutorials/`:
 
 ```bash
 python assets/generar_ejemplos.py

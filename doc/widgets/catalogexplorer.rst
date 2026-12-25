@@ -23,6 +23,9 @@ Catalog Explorer
    - **Select** by dragging on the map or on any chart: what you choose lights up in all of
      them. Shift adds and Ctrl (Command on the Mac) removes. In the cumulative chart only the
      dates count.
+   - **Choosing dates also chooses the period.** Nothing outside them counts as a calm without
+     earthquakes: the following widgets know that it was not looked at. With several stretches of
+     dates (Shift), each one goes on its own. Choosing on the map keeps the whole period.
    - **Magnitude from** hides the smaller ones, and what is hidden is not selected.
    - **Play** goes through the whole period in the time you choose. Move the bar to stop at
      a date.
@@ -52,6 +55,9 @@ Catalog Explorer
    - **Elige** arrastrando en el mapa o en cualquier gráfico: lo elegido se ilumina en todos.
      Mayúsculas añade y Ctrl (Comando en el Mac) quita. En el acumulado solo cuentan las
      fechas.
+   - **Elegir fechas elige también el periodo.** Lo de fuera no cuenta como una calma sin sismos:
+     los widgets siguientes saben que no se miró. Con varios tramos de fechas (Mayúsculas), cada
+     uno va por su cuenta. Elegir en el mapa conserva todo el periodo.
    - **Magnitud desde** esconde los menores, y lo escondido no se elige.
    - **Reproducir** recorre todo el periodo en el tiempo que digas. Mueve la barra para
      pararte en una fecha.

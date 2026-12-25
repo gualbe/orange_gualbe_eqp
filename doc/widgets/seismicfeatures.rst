@@ -28,11 +28,17 @@ Seismic Features
    **zone**, in the next N **days**? The zone may be the whole catalogue or a circle that you
    draw on the map; the indicators are always computed with the whole catalogue. If almost
    every row has the same answer, the widget tells you: with so few cases of the other one
-   there is nothing to learn from.
+   there is nothing to learn from. It also warns if part of the circle is outside the zone of the
+   catalogue, or of what was chosen in Catalog Explorer: earthquakes there are missing, and some
+   No would be false.
 
    **Rows**: one per earthquake, or one every so many days. With one per earthquake, the
    active periods have many more rows, and very alike; with a fixed interval, all periods
-   count the same.
+   count the same. **To forecast, use a fixed interval**: now is any moment, not just after an
+   earthquake.
+
+   If the catalogue has stretches that were not observed, each one goes on its own: no window, term
+   or row crosses from one to another.
 
    **Earthquakes that count**: those from the **reference magnitude** up. *From the
    completeness* takes that of Catalog Quality; if the catalogue has not been through it, it
@@ -101,8 +107,8 @@ Seismic Features
    **How to test a model.** Do not use random cross-validation: neighbouring rows are
    almost the same, and a model that memorises would look excellent. Train with the past,
    test with the future, and leave as many days free in between as the term lasts: the
-   class of the last training rows depends on what happens in those days. The table keeps
-   that number and the rest of its recipe.
+   class of the last training rows depends on what happens in those days.
+   :ref:`forecast evaluation` does all that, and compares with the references.
 
 .. container:: lang-es
 
@@ -129,11 +135,16 @@ Seismic Features
    próximos N **días**? La zona puede ser todo el catálogo o un círculo que dibujes en el
    mapa; los indicadores se calculan siempre con todo el catálogo. Si casi todas las filas
    tienen la misma respuesta, el widget te lo dice: con tan pocos casos de la otra no hay de
-   qué aprender.
+   qué aprender. También avisa si parte del círculo queda fuera de la zona del catálogo, o de lo
+   elegido en Catalog Explorer: faltan los sismos de ahí, y algún No sería falso.
 
    **Filas**: una por sismo, o una cada tantos días. Con una por sismo, las épocas activas
    tienen muchas más filas, y muy parecidas; con un intervalo fijo, todas las épocas cuentan
-   igual.
+   igual. **Para pronosticar, usa un intervalo fijo**: ahora es un momento cualquiera, no justo
+   después de un sismo.
+
+   Si el catálogo tiene tramos sin observar, cada uno va por su cuenta: ninguna ventana, plazo ni
+   fila cruza de uno a otro.
 
    **Sismos que cuentan**: desde la **magnitud de referencia**. *Según la completitud* toma
    la de Catalog Quality; si el catálogo no ha pasado por él, se estima por curvatura máxima.
@@ -202,8 +213,8 @@ Seismic Features
    **Cómo probar un modelo.** No uses la validación cruzada al azar: las filas vecinas son
    casi iguales, y un modelo que memorice parecería excelente. Entrena con el pasado, prueba
    con el futuro y deja libres en medio tantos días como dura el plazo: la clase de las
-   últimas filas de entrenamiento depende de lo que pase en esos días. La tabla guarda ese
-   número y el resto de su receta.
+   últimas filas de entrenamiento depende de lo que pase en esos días.
+   :ref:`forecast evaluation` hace todo eso, y compara con las referencias.
 
 References / Referencias
 ------------------------

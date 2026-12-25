@@ -25,7 +25,8 @@ Declustering
       is. To forecast, use the complete catalogue in :ref:`seismic features`, or tick
       **Decide each one only with the past**: it only removes the aftershocks of earlier
       earthquakes, and what was decided about one does not change with what happens later.
-      The catalogue remembers which of the two was used, and Seismic Features warns you.
+      The catalogue remembers which of the two was used, and Seismic Features warns you, also if
+      you filter the mainshocks yourself from **Catalog with Clusters**.
 
    **Nearest neighbour** [ZB]_ [BP]_
 
@@ -38,7 +39,8 @@ Declustering
    explain by chance. In most regions log η has two humps: the clustered ones (orange) and
    the background (blue). **Automatic threshold** puts the limit where both are equally
    likely; you can also drag the red line. The lower chart splits η into its time part and
-   its space part.
+   its space part. A catalogue of 50,000 earthquakes takes about 5 seconds, and longer with a
+   fractal dimension below 1.
 
    If there are not two humps (Ashman's D below 2), the threshold is the one that would
    remove 1 % of the earthquakes if they were random, and the widget says so.
@@ -82,7 +84,8 @@ Declustering
       usa el catálogo completo en :ref:`seismic features`, o marca **Decidir cada uno solo
       con el pasado**: solo quita las réplicas de sismos anteriores, y lo decidido sobre uno
       no cambia con lo que ocurra después. El catálogo recuerda cuál de las dos se usó, y
-      Seismic Features te avisa.
+      Seismic Features te avisa, también si filtras tú los principales desde **Catalog with
+      Clusters**.
 
    **Vecino más próximo** [ZB]_ [BP]_
 
@@ -95,7 +98,8 @@ Declustering
    explicarlo por azar. En casi todas las regiones log η tiene dos jorobas: los agrupados
    (naranja) y el fondo (azul). El **umbral automático** pone el límite donde los dos son
    igual de probables; también puedes arrastrar la línea roja. El gráfico de abajo separa η
-   en su parte de tiempo y su parte de espacio.
+   en su parte de tiempo y su parte de espacio. Un catálogo de 50.000 sismos tarda unos 5
+   segundos, y más con una dimensión fractal menor que 1.
 
    Si no hay dos jorobas (D de Ashman menor que 2), el umbral es el que quitaría el 1 % de
    los sismos si fueran al azar, y el widget lo dice.

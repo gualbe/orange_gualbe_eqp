@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Si usas este software, cítalo con los metadatos de este fichero."
 type: software
 title: "orange_gualbe_eqp"
-abstract: "Predicción de terremotos para Orange Data Mining: catálogos sísmicos, completitud, réplicas e indicadores que nunca miran al futuro"
+abstract: "Predicción de terremotos para Orange Data Mining: catálogos sísmicos, completitud, réplicas, indicadores que nunca miran al futuro y pronósticos comparados con las referencias"
 authors:
   - family-names: "Asencio Cortés"
     given-names: "Gualberto"

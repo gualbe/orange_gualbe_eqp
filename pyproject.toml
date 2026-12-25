@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "orange_gualbe_eqp"
 version = "0.1.0"
-description = "Predicción de terremotos para Orange Data Mining: catálogos sísmicos, completitud, réplicas e indicadores que nunca miran al futuro"
+description = "Predicción de terremotos para Orange Data Mining: catálogos sísmicos, completitud, réplicas, indicadores que nunca miran al futuro y pronósticos comparados con las referencias"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "GPL-3.0-or-later"

@@ -27,10 +27,12 @@ os.environ["XDG_CONFIG_HOME"] = TEMPORAL.name
 from AnyQt.QtCore import Qt                              # noqa: E402
 from AnyQt.QtWidgets import QApplication                 # noqa: E402
 
+from Orange.classification import LogisticRegressionLearner  # noqa: E402
 from orangecontrib.orange_gualbe_eqp import i18n         # noqa: E402
-from orangecontrib.orange_gualbe_eqp.core import catalog, fdsn, imports  # noqa: E402
+from orangecontrib.orange_gualbe_eqp.core import catalog, fdsn, features, imports  # noqa: E402
 from orangecontrib.orange_gualbe_eqp.widgets import (  # noqa: E402
-    owcatalogexplorer, owcatalogquality, owdeclustering, owearthquakecatalog, owseismicfeatures)
+    owcatalogexplorer, owcatalogquality, owdeclustering, owearthquakecatalog, owearthquakeforecast,
+    owforecastevaluation, owseismicbaselines, owseismicfeatures)
 
 IDIOMA = sys.argv[1]
 SALIDA = sys.argv[2] if len(sys.argv) > 2 else os.path.join(RAIZ, "doc", "images")
@@ -57,7 +59,11 @@ def abre(modulo, clase, datos, **ajustes):
     w.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
     w.show()
     w.resize(*MEDIDA) if MEDIDA else w.resize(w.sizeHint())     # antes de show() no tiene efecto
-    if datos is not None:
+    if isinstance(datos, dict):
+        for entrada, valor in datos.items():
+            getattr(w, entrada)(*valor)
+        w.handleNewSignals()
+    elif datos is not None:
         w.set_catalog(datos)
         w.handleNewSignals()
     return w
@@ -99,4 +105,25 @@ captura(w, "catalogquality")
 captura(abre(owdeclustering, "OWDeclustering", salidas[-1]), "declustering")
 captura(abre(owseismicfeatures, "OWSeismicFeatures", salidas[-1], target=6.0, shown="b"),
         "seismicfeatures")
+
+# para pronosticar, una fila cada 7 días
+pide = features.Params(4.7, 6.0, 30.0, every=7.0)
+filas, ahora = features.tables(cat, pide, features.compute(cat, pide))
+enviado = {}
+w = abre(owseismicbaselines, "OWSeismicBaselines", dict(set_data=(filas,), set_catalog=(tabla,)))
+w.Outputs.learner.send = lambda v: enviado.update(learner=v)
+w.Outputs.model.send = lambda v: enviado.update(model=v)
+captura(w, "seismicbaselines")
+logistica = LogisticRegressionLearner()
+w = abre(owforecastevaluation, "OWForecastEvaluation", dict(
+    set_data=(filas,), set_catalog=(tabla,), insert_learner=(0, logistica)))
+w.Outputs.results.send = lambda v: enviado.update(results=v)
+captura(w, "forecastevaluation")
+w = abre(owearthquakeforecast, "OWEarthquakeForecast", None)
+w.clock = lambda: cat.end + 3600                # como si se acabara de descargar
+w.set_model(logistica(filas))
+w.set_situation(ahora)
+w.set_results(enviado["results"])
+w.handleNewSignals()
+captura(w, "earthquakeforecast")
 os._exit(0)                                 # Qt a veces falla al cerrarse

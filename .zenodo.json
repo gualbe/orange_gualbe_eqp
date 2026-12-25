@@ -1,7 +1,7 @@
 {
   "title": "orange_gualbe_eqp",
   "upload_type": "software",
-  "description": "<p>Predicción de terremotos para Orange Data Mining: catálogos sísmicos, completitud, réplicas e indicadores que nunca miran al futuro</p>\n<p>© 2026 Gualberto Asencio Cortés. Software libre bajo la licencia GPL-3.0-or-later, con los términos adicionales del fichero NOTICE.</p>",
+  "description": "<p>Predicción de terremotos para Orange Data Mining: catálogos sísmicos, completitud, réplicas, indicadores que nunca miran al futuro y pronósticos comparados con las referencias</p>\n<p>© 2026 Gualberto Asencio Cortés. Software libre bajo la licencia GPL-3.0-or-later, con los términos adicionales del fichero NOTICE.</p>",
   "creators": [
     {
       "name": "Asencio Cortés, Gualberto"
