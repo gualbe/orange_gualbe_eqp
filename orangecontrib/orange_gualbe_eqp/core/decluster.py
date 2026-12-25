@@ -30,6 +30,7 @@ KINDS = ("Single", "Mainshock", "Foreshock", "Aftershock")
 SINGLE, MAIN, FORE, AFTER = range(4)
 THREADS = 4
 MIN_KM = .1                      # dos epicentros en el mismo punto no están a distancia cero
+SAMPLE = 20000                   # con estos basta para estimar ese 1 %
 FALLBACK = .01                   # sin dos poblaciones: lo que solo pasa el 1 % de las veces al azar
 
 
@@ -127,13 +128,15 @@ class Neighbours:
         return self.parent >= 0
 
 
-def nearest(cat, b=1.0, df=1.6, should_stop=None, progress=None):
-    """``Neighbours`` con todos los pares, sin guardar más que una fila cada vez.
+def nearest(cat, b=1.0, df=1.6, should_stop=None, progress=None, only=None):
+    """``Neighbours`` con todos los pares, sin guardar más que una fila cada vez. ``only``: los
+    sismos de los que se busca; por defecto, todos.
 
     Se minimiza ``eta^(2/df) = (t·10^(-b m))^(2/df) · r²``: evita una potencia por par. La
     distancia por el círculo máximo sale de la cuerda c por la serie de (2 asen c/2)², que solo
-    puede quedarse corta: si el elegido está cerca, lo es también con la distancia exacta. El
-    valor final se calcula siempre con ella.
+    puede quedarse corta: si el elegido está cerca, lo es también con la distancia exacta; si está
+    lejos, se repasan con ella los pocos que aún podrían ganarle. El valor final se calcula
+    siempre con la exacta. Todo en 32 bits, salvo que ``p`` sea tan grande que no quepa.
     """
     n = len(cat)
     parent = np.full(n, -1)
@@ -141,20 +144,30 @@ def nearest(cat, b=1.0, df=1.6, should_stop=None, progress=None):
         empty = np.full(n, np.nan)
         return Neighbours(parent, empty, empty.copy(), empty.copy())
     p = 2 / df
-    xyz = (unit(cat.lat, cat.lon) * EARTH_KM).astype(np.float32)
+    heavy = -b * p * (cat.mag - cat.mag.mean())
+    gaps = np.diff(np.unique(cat.time))
+    if not len(gaps):                                              # todos a la vez
+        empty = np.full(n, np.nan)
+        return Neighbours(parent, empty, empty.copy(), empty.copy())
+    # extremos del producto, y de cada factor, en potencias de 10
+    long, brief = np.log10(cat.time[-1] - cat.time[0]), np.log10(gaps.min())
+    highest = max(p * long, 0) + max(heavy.max(), 0) + 8.7
+    lowest = min(p * brief, 0) + min(heavy.min(), 0) + 2 * math.log10(MIN_KM)
+    real = np.float32 if highest < 37 and lowest > -36 else np.float64
+    xyz = (unit(cat.lat, cat.lon) * EARTH_KM).astype(real)
     x, y, z = (np.ascontiguousarray(c) for c in xyz.T)
-    weight = (10 ** (-b * p * (cat.mag - cat.mag.mean()))).astype(np.float32)
+    weight = (10 ** heavy).astype(real)
     before = np.searchsorted(cat.time, cat.time, "left")          # solo anteriores de verdad
-    k = np.float32(1 / (12 * EARTH_KM ** 2))
-    k2 = np.float32(12 ** 2 / 90)
-    floor = np.float32(MIN_KM ** 2)
+    k = real(1 / (12 * EARTH_KM ** 2))
+    k2 = real(12 ** 2 / 90)
+    floor = real(MIN_KM ** 2)
 
     def work(part):
-        d, r, s, t = (np.empty(n, np.float32) for _ in range(4))
+        d, r, s, t = (np.empty(n, real) for _ in range(4))
         for count, j in enumerate(part):
             if not count % 256:
                 check(should_stop)
-                if progress is not None and part[0] == 0:
+                if progress is not None and part[0] == wanted[0]:
                     progress(count / len(part))
             m = before[j]
             if not m:
@@ -179,22 +192,27 @@ def nearest(cat, b=1.0, df=1.6, should_stop=None, progress=None):
                 np.sqrt(ss, out=ss)
                 np.multiply(tt, ss, out=tt)
             else:
-                np.power(tt, np.float32(p), out=tt)
+                np.power(tt, real(p), out=tt)
             np.multiply(rr, tt, out=rr)
             np.multiply(rr, weight[:m], out=rr)
             i = rr.argmin()
             # la serie se queda corta en distancias enormes: si gana uno de esos, cuenta exacta
             if abs(x[i] - x[j]) + abs(y[i] - y[j]) + abs(z[i] - z[j]) > EARTH_KM / 2:
-                exact = distance(cat.lat[:m], cat.lon[:m], cat.lat[j], cat.lon[j])
-                i = (df * np.log10(np.maximum(exact, MIN_KM)) - b * cat.mag[:m]
-                     + np.log10(cat.time[j] - cat.time[:m])).argmin()
+                exact = distance(cat.lat[i], cat.lon[i], cat.lat[j], cat.lon[j]) ** 2
+                short = max((x[i] - x[j]) ** 2 + (y[i] - y[j]) ** 2 + (z[i] - z[j]) ** 2, floor)
+                # la serie nunca da menos que la cuerda: con esto no se escapa ninguno
+                near = np.flatnonzero(rr <= rr[i] * (exact / short) * 1.0001)
+                exact = distance(cat.lat[near], cat.lon[near], cat.lat[j], cat.lon[j])
+                i = near[(df * np.log10(np.maximum(exact, MIN_KM)) - b * cat.mag[near]
+                          + np.log10(cat.time[j] - cat.time[near])).argmin()]
             parent[j] = i
 
+    wanted = range(n) if only is None else np.sort(only)
     if n < 3000:
-        work(range(n))
+        work(wanted)
     else:
         with ThreadPoolExecutor(THREADS) as pool:
-            for f in [pool.submit(work, range(i, n, THREADS)) for i in range(THREADS)]:
+            for f in [pool.submit(work, wanted[i::THREADS]) for i in range(THREADS)]:
                 f.result()
     has = parent >= 0
     i = parent[has]
@@ -272,6 +290,7 @@ def shuffled(cat, seed=0):
     rng = np.random.default_rng(seed)
     out = cat.subset(np.arange(len(cat)))
     out.time = np.sort(rng.uniform(cat.start, cat.end, len(cat)))
+    out.gaps = []
     where = rng.permutation(len(cat))
     out.lat, out.lon, out.mag = cat.lat[where], cat.lon[where], cat.mag[rng.permutation(len(cat))]
     return out

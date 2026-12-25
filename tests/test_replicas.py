@@ -151,4 +151,22 @@ if os.path.exists(ruta):
                                                      (~raros).sum(), raros.sum()))
 else:
     check(False, "falta " + ruta)
+# - vecino más próximo, exacto con cualquier ajuste -
+rng = np.random.default_rng(3)
+mundo = Catalog(np.sort(rng.uniform(0, 30 * YEAR, 900)), np.degrees(np.arcsin(rng.uniform(-1, 1, 900))),
+                   rng.uniform(-180, 180, 900), np.round(2.5 + rng.exponential(.43, 900), 1))
+for nombre, c in (("región", catalogo(900)), ("mundo", mundo)):
+    km = np.maximum(distance(c.lat[:, None], c.lon[:, None], c.lat, c.lon), d.MIN_KM)
+    dt = (c.time[:, None] - c.time) / YEAR
+    peor = 0
+    for b in (0, 1, 3):
+        for df in (.5, 1, 1.6, 3):
+            with np.errstate(all="ignore"):
+                eta = np.where(dt > 0, np.log10(np.where(dt > 0, dt, 1)) + df * np.log10(km) - b * c.mag, np.inf)
+            peor = max(peor, np.abs(d.nearest(c, b, df).eta[1:] - eta.min(1)[1:]).max())
+    check(peor < 1e-3, "%s: el vecino es el más próximo con los b y dimensiones que se pueden elegir (%.1e)"
+          % (nombre, peor))
+algunos = np.array([5, 700, 899])
+check(np.array_equal(d.nearest(mundo, only=algunos).parent[algunos], d.nearest(mundo).parent[algunos]),
+      "buscar solo el de algunos sismos da lo mismo")
 fin()
