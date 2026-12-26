@@ -62,29 +62,13 @@ CAPITULOS = {
     "Apéndice C": "Autoría, licencias, crédito al trabajo de partida y referencias."}
 
 
-def _autores(cita):
-    """«Aki, 1965», «Shi y Bolt, 1982» o «Reyes y otros, 2013»."""
-    quien, año = re.match(r"(.+?) \((\d{4})\)", cita).groups()
-    quien = re.findall(r"([^,.]+), (?:[A-Z]\.[ -]?)+", quien + " ")
-    quien = [x.strip() for x in quien]
-    return "%s, %s" % (" y ".join(quien) if len(quien) < 3 else quien[0] + " y otros", año)
-
-
-def ayuda_con_citas(trabajo):
-    """Copia de doc/ sin las citas de Sphinx (``[AKI]_``), que ``web.rst`` no lleva a la web: en el
-    texto queda «(Aki, 1965)» y, al final, la lista de referencias. Las fórmulas sangradas pasan a
-    bloques de código por lo mismo, y la M con raya, que las letras de la web no tienen, a «Mmed»."""
+def ayuda_sin_raya(trabajo):
+    """Copia de doc/ con la M con raya, que las letras de la web no tienen, como «Mmed»."""
     copia = os.path.join(trabajo, "doc")
     shutil.copytree(os.path.join(RAIZ, "doc"), copia, ignore=shutil.ignore_patterns("_*", "conf.py"))
     for ruta in glob.glob(os.path.join(copia, "widgets", "*.rst")):
         with open(ruta, encoding="utf-8") as f:
             t = f.read().replace("M\u0304", "Mmed")
-        citas = {k: _autores(v) for k, v in re.findall(r"^\.\. \[(\w+)\] (.+)$", t, re.M)}
-        t = re.sub(r"\[\w+\]_(?:\s+\[\w+\]_)*", lambda m: "(%s)" % "; ".join(
-            citas[k] for k in re.findall(r"\[(\w+)\]_", m.group())), t)
-        t = re.sub(r"\n\n {6}((?!\* )\S.* = .+)\n(?=\n)", r"\n\n   ::\n\n      \1\n", t)  # las fórmulas
-        t = re.sub(r"^\.\. \[\w+\] ", "- ", t, flags=re.M)
-        t = re.sub(r"^References / Referencias\n-+", "Referencias\n-----------", t, flags=re.M)
         with open(ruta, "w", encoding="utf-8") as f:
             f.write(t)
     return copia
@@ -105,7 +89,7 @@ class ManualWeb:
         self.capturas, self.trabajo, self.usadas = capturas, trabajo, {}
         self.iconos = {n: os.path.join(ICONOS, "ow%s.svg" % i) for i, n, _ in texto.WIDGETS}
         self.resumen = {n: d for _, n, d in texto.WIDGETS}
-        self._al_cerrar, self.doc = None, ayuda_con_citas(trabajo)
+        self._al_cerrar, self.doc = None, ayuda_sin_raya(trabajo)
         self.s = Sitio(salida, {**CONFIG, "portada": dict(
             titulo="Earthquake Prediction para Orange",
             lema="Del catálogo sísmico a una probabilidad que se compara siempre con lo que ya se sabe. "
