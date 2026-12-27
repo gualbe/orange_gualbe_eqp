@@ -27,7 +27,7 @@ Petición 2026-12-25-eqp-alta. **El diseño y los fallos comprobados de la base 
   inspirado en mi repo pero mejora, amplía y corrige todo lo que consideres, para que sea útil, visual, robusto y eficiente.
   Integrado con la misma filosofía que el resto de addons orange_gualbe.»
 - **Publicar (repo, push, PyPI, release, Zenodo, GitHub Pages) e instalar en las apps exige su permiso expreso, versión a
-  versión.** Dado para la 0.1.0 (2026-12-25); para las siguientes hay que volver a pedirlo.
+  versión.** El permiso de una versión no vale para la siguiente: hay que volver a pedirlo.
 
 Por defecto, mientras el usuario no diga otra cosa (propuesto por la coordinadora):
 
