@@ -82,7 +82,8 @@ widget o sus ajustes, hay que regenerarlos.
 
 ## Manual de usuario
 
-En español: `manual/` (Word y PDF) y `docs/` (web, para GitHub Pages). No se editan a mano: los rehace
+En español: `manual/` (PDF) y `docs/` (web, para GitHub Pages). El Word que hace el guion se queda en este
+equipo (`.gitignore`). En Orange se abre desde Help → Add-on User Manuals (`_manuales.py`). No se editan a mano: los rehace
 `manual/fuentes/generar.sh`, y con `--capturas` repite los ejercicios con los widgets reales y falla si
 una cifra ya no es la de `cifras.json`. Los textos piden las cifras así: `[[e3_mc]]`.
 
@@ -108,8 +109,10 @@ código distinto de 0 si algo falla.
 
 Iguales en todos salvo el nombre del paquete: `.github/workflows/publish.yml`,
 `.gitignore`, `LICENSE`, `assets/ejemplos_lienzo.py`, `manual/fuentes/web/`,
-`tests/comprobar_wheel_ejemplos.py`, `doc/conf.py` (salvo idioma y estáticos), la estructura de
-`pyproject.toml` y la cabecera de `widgets/__init__.py` (`WIDGET_HELP_PATH`). Si un
+`tests/comprobar_wheel_ejemplos.py`, `_manuales.py`, `tests/test_manuales.py`, `assets/cabecera.py`,
+`doc/conf.py` (salvo idioma y estáticos), la estructura de `pyproject.toml`, las secciones del README
+(`../orange-hub/conocimiento/presentacion.md`) y la cabecera de `widgets/__init__.py`
+(`WIDGET_HELP_PATH` y `registra(NAME)`). Si un
 cambio toca uno de ellos, dilo en el informe a la coordinadora.
 
 Licencia y autoría: cada `.py` nuevo lleva la cabecera SPDX y de copyright de los
