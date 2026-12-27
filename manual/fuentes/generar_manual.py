@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Gualberto Asencio Cortés
 # Part of orange_gualbe_eqp. See the LICENSE and NOTICE files for details.
-"""Manual de usuario de orange_gualbe_eqp, en Word (y en PDF con LibreOffice).
+"""Manual de usuario de orange_gualbe_eqp, en PDF (con LibreOffice, desde un Word que no se publica).
 
     generar_manual.py CARPETA_DE_CAPTURAS CARPETA_DE_SALIDA
 
@@ -147,6 +147,8 @@ def primeros_pasos(m):
             "El **idioma** se cambia con el selector que hay abajo a la derecha en cualquiera de los ocho "
             "widgets, y vale para todos.",
             "**F1**, o el botón **?** de abajo a la izquierda, abre la ayuda del widget.",
+            "Este manual se abre desde el menú **Help → Add-on User Manuals → Earthquake Prediction** "
+            "(la versión web, con conexión).",
             "Todas las **fechas y horas** son UTC, la hora universal, que es la de los catálogos.",
             "**M ≥ 6** se lee “magnitud 6 o mayor”.")
     m.recuadro("nota", "En este manual, los textos entre comillas y en azul, como «Descargar», son etiquetas "

@@ -4,6 +4,8 @@
 
 import os
 
+from .._manuales import registra
+
 NAME = "Earthquake Prediction"
 DESCRIPTION = "Seismic catalogues, completeness, declustering and features to forecast " \
               "earthquakes."
@@ -21,3 +23,6 @@ _HELP_DIR = os.path.normpath(
 WIDGET_HELP_PATH = (
     (_HELP_DIR + os.sep, None),
 )
+
+# El manual de usuario, en Help → Add-on User Manuals
+registra(NAME)

@@ -33,7 +33,7 @@ orange_gualbe_eqp
    Orange: those of this add-on start with “Earthquake Prediction”.
 
    To learn step by step there is a `user manual <https://gualbe.github.io/orange_gualbe_eqp/>`__, in
-   Spanish, with ten exercises.
+   Spanish, with ten exercises. It opens from **Help → Add-on User Manuals → Earthquake Prediction**.
 
 .. container:: lang-es
 
@@ -64,7 +64,8 @@ orange_gualbe_eqp
    los de este add-on empiezan por «Earthquake Prediction».
 
    Para aprender paso a paso hay un `manual de usuario
-   <https://gualbe.github.io/orange_gualbe_eqp/>`__ con diez ejercicios.
+   <https://gualbe.github.io/orange_gualbe_eqp/>`__ con diez ejercicios. Se abre desde
+   **Help → Add-on User Manuals → Earthquake Prediction**.
 
 .. toctree::
    :maxdepth: 1
